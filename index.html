@@ -24,10 +24,9 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- React & Babel Standalone -->
+  <!-- React Production Runtime (No Babel Standalone needed for instant launch) -->
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
   <style>
     body {
@@ -134,10 +133,9 @@
           window.location.href,
           'https://cdn.tailwindcss.com',
           'https://unpkg.com/react@18/umd/react.production.min.js',
-          'https://unpkg.com/react-dom@18/umd/react-dom.production.min.js',
-          'https://unpkg.com/@babel/standalone/babel.min.js'
+          'https://unpkg.com/react-dom@18/umd/react-dom.production.min.js'
         ];
-        caches.open('triad-offline-v1').then((cache) => {
+        caches.open('triad-offline-v2').then((cache) => {
           ASSETS_TO_CACHE.forEach((url) => {
             fetch(url, { mode: 'no-cors' })
               .then((res) => cache.put(url, res))
@@ -148,115 +146,161 @@
     })();
   </script>
 
-  <!-- Triad Application Code -->
-  <script type="text/babel">
-    const { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } = React;
+  <!-- Triad Application Code (Pre-compiled Native JS for Instant Startup) -->
+  <script>
+    (function () {
+      const e = React.createElement;
+      const { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } = React;
 
-    const Icon = {
-      Check: ({ className = 'w-4 h-4' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-      ),
-      Plus: ({ className = 'w-5 h-5' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-      ),
-      Lock: ({ className = 'w-3 h-3' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
-      ),
-      X: ({ className = 'w-4 h-4' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-      ),
-      RotateCcw: ({ className = 'w-3 h-3' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10" /><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" /></svg>
-      ),
-      CornerUpLeft: ({ className = 'w-4 h-4' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 14 4 9 9 4" /><path d="M20 20v-7a4 4 0 0 0-4-4H4" /></svg>
-      ),
-      ChevronDown: ({ className = 'w-3.5 h-3.5' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
-      ),
-      ChevronUp: ({ className = 'w-3.5 h-3.5' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15" /></svg>
-      ),
-      GripVertical: ({ className = 'w-4 h-4' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg>
-      ),
-      ArrowRight: ({ className = 'w-3.5 h-3.5' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
-      ),
-      Briefcase: ({ className = 'w-4 h-4' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>
-      ),
-      Sparkles: ({ className = 'w-4 h-4' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" /></svg>
-      ),
-      Moon: ({ className = 'w-3.5 h-3.5' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
-      ),
-      Cloud: ({ className = 'w-3.5 h-3.5' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></svg>
-      ),
-      CloudOff: ({ className = 'w-3.5 h-3.5' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><path d="m2 2 20 20" /><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193" /><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07" /></svg>
-      ),
-      RefreshCw: ({ className = 'w-3.5 h-3.5' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg>
-      ),
-      Pause: ({ className = 'w-3.5 h-3.5' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></svg>
-      ),
-      Play: ({ className = 'w-3.5 h-3.5' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3" /></svg>
-      ),
-      Edit2: ({ className = 'w-3.5 h-3.5' }) => (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" /></svg>
-      ),
-    };
+      const Icon = {
+        Check: ({ className = 'w-4 h-4' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '3', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('polyline', { points: '20 6 9 17 4 12' })
+          ),
+        Plus: ({ className = 'w-5 h-5' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.75', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('line', { x1: '12', y1: '5', x2: '12', y2: '19' }),
+            e('line', { x1: '5', y1: '12', x2: '19', y2: '12' })
+          ),
+        Lock: ({ className = 'w-3 h-3' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('rect', { x: '3', y: '11', width: '18', height: '11', rx: '2', ry: '2' }),
+            e('path', { d: 'M7 11V7a5 5 0 0 1 10 0v4' })
+          ),
+        X: ({ className = 'w-4 h-4' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('line', { x1: '18', y1: '6', x2: '6', y2: '18' }),
+            e('line', { x1: '6', y1: '6', x2: '18', y2: '18' })
+          ),
+        RotateCcw: ({ className = 'w-3 h-3' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('polyline', { points: '1 4 1 10 7 10' }),
+            e('path', { d: 'M3.51 15a9 9 0 1 0 2.13-9.36L1 10' })
+          ),
+        CornerUpLeft: ({ className = 'w-4 h-4' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('polyline', { points: '9 14 4 9 9 4' }),
+            e('path', { d: 'M20 20v-7a4 4 0 0 0-4-4H4' })
+          ),
+        ChevronDown: ({ className = 'w-3.5 h-3.5' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('polyline', { points: '6 9 12 15 18 9' })
+          ),
+        ChevronUp: ({ className = 'w-3.5 h-3.5' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('polyline', { points: '18 15 12 9 6 15' })
+          ),
+        GripVertical: ({ className = 'w-4 h-4' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('circle', { cx: '9', cy: '12', r: '1' }),
+            e('circle', { cx: '9', cy: '5', r: '1' }),
+            e('circle', { cx: '9', cy: '19', r: '1' }),
+            e('circle', { cx: '15', cy: '12', r: '1' }),
+            e('circle', { cx: '15', cy: '5', r: '1' }),
+            e('circle', { cx: '15', cy: '19', r: '1' })
+          ),
+        ArrowRight: ({ className = 'w-3.5 h-3.5' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.5', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('line', { x1: '5', y1: '12', x2: '19', y2: '12' }),
+            e('polyline', { points: '12 5 19 12 12 19' })
+          ),
+        Briefcase: ({ className = 'w-4 h-4' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('rect', { x: '2', y: '7', width: '20', height: '14', rx: '2', ry: '2' }),
+            e('path', { d: 'M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16' })
+          ),
+        Sparkles: ({ className = 'w-4 h-4' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('path', { d: 'm12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z' })
+          ),
+        Moon: ({ className = 'w-3.5 h-3.5' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('path', { d: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z' })
+          ),
+        Cloud: ({ className = 'w-3.5 h-3.5' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('path', { d: 'M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z' })
+          ),
+        CloudOff: ({ className = 'w-3.5 h-3.5' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('path', { d: 'm2 2 20 20' }),
+            e('path', { d: 'M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193' }),
+            e('path', { d: 'M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07' })
+          ),
+        RefreshCw: ({ className = 'w-3.5 h-3.5' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('path', { d: 'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8' }),
+            e('path', { d: 'M21 3v5h-5' }),
+            e('path', { d: 'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16' }),
+            e('path', { d: 'M8 16H3v5' })
+          ),
+        Pause: ({ className = 'w-3.5 h-3.5' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('rect', { x: '6', y: '4', width: '4', height: '16' }),
+            e('rect', { x: '14', y: '4', width: '4', height: '16' })
+          ),
+        Play: ({ className = 'w-3.5 h-3.5' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('polygon', { points: '5 3 19 12 5 21 5 3' })
+          ),
+        Edit2: ({ className = 'w-3.5 h-3.5' }) =>
+          e('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2.25', strokeLinecap: 'round', strokeLinejoin: 'round' },
+            e('path', { d: 'M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z' })
+          ),
+      };
 
-    const STORAGE_KEY = 'triad_sunlit_tasks_v4';
-    const SYNC_CONFIG_KEY = 'triad_gist_sync_v2';
-    const ACTIVE_FILTER_KEY = 'triad_active_filter_v1';
-    const PENDING_SYNC_KEY = 'triad_pending_sync_v1';
-    const GIST_FILENAME = 'triad-tasks-v2.json';
+      const STORAGE_KEY = 'triad_sunlit_tasks_v4';
+      const SYNC_CONFIG_KEY = 'triad_gist_sync_v2';
+      const ACTIVE_FILTER_KEY = 'triad_active_filter_v1';
+      const PENDING_SYNC_KEY = 'triad_pending_sync_v1';
+      const GIST_FILENAME = 'triad-tasks-v2.json';
 
-    const getInitialDeviceFilter = () => {
-      try {
-        const saved = window.localStorage.getItem(ACTIVE_FILTER_KEY);
-        if (saved === 'Work' || saved === 'Personal') return saved;
-      } catch {}
-      if (typeof window !== 'undefined' && window.innerWidth < 768) {
-        return 'Personal';
-      }
-      return 'Work';
-    };
+      const getInitialDeviceFilter = () => {
+        try {
+          const saved = window.localStorage.getItem(ACTIVE_FILTER_KEY);
+          if (saved === 'Work' || saved === 'Personal') return saved;
+        } catch {}
+        if (typeof window !== 'undefined' && window.innerWidth < 768) {
+          return 'Personal';
+        }
+        return 'Work';
+      };
 
-    const INITIAL_TASKS = [
-      { id: 'triad-1', title: 'Finalize Q4 product roadmap deck', category: 'Work', status: 'active', updatedAt: Date.now() - 3600000 * 6, completedAt: null },
-      { id: 'triad-2', title: 'Prepare PAC CLI standard operating procedures', category: 'Work', status: 'active', updatedAt: Date.now() - 3600000 * 5, completedAt: null },
-      { id: 'triad-3', title: 'Book annual dental & vision checkups', category: 'Personal', status: 'active', updatedAt: Date.now() - 3600000 * 4, completedAt: null },
-      { id: 'triad-4', title: 'Review design system token PR', category: 'Work', status: 'backlog', updatedAt: Date.now() - 3600000 * 3, completedAt: null },
-      { id: 'triad-5', title: 'Draft Friday engineering all-hands notes', category: 'Work', status: 'backlog', updatedAt: Date.now() - 3600000 * 2, completedAt: null },
-      { id: 'triad-6', title: 'Pick up espresso beans & sourdough', category: 'Personal', status: 'backlog', updatedAt: Date.now() - 3600000 * 1, completedAt: null },
-    ];
+      const INITIAL_TASKS = [
+        { id: 'triad-1', title: 'Finalize Q4 product roadmap deck', category: 'Work', status: 'active', updatedAt: Date.now() - 3600000 * 6, completedAt: null },
+        { id: 'triad-2', title: 'Prepare PAC CLI standard operating procedures', category: 'Work', status: 'active', updatedAt: Date.now() - 3600000 * 5, completedAt: null },
+        { id: 'triad-3', title: 'Book annual dental & vision checkups', category: 'Personal', status: 'active', updatedAt: Date.now() - 3600000 * 4, completedAt: null },
+        { id: 'triad-4', title: 'Review design system token PR', category: 'Work', status: 'backlog', updatedAt: Date.now() - 3600000 * 3, completedAt: null },
+        { id: 'triad-5', title: 'Draft Friday engineering all-hands notes', category: 'Work', status: 'backlog', updatedAt: Date.now() - 3600000 * 2, completedAt: null },
+        { id: 'triad-6', title: 'Pick up espresso beans & sourdough', category: 'Personal', status: 'backlog', updatedAt: Date.now() - 3600000 * 1, completedAt: null },
+      ];
 
-    const generateId = () => typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `task-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
-    const formatHeaderDate = () => {
-      try { return new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date()).toUpperCase(); } catch { return 'TODAY'; }
-    };
+      const generateId = () =>
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `task-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 
-    const PlayfulSlotMeter = ({ activeTasks, category, isLocked, isShaking }) => {
-      const activeCount = activeTasks.length;
-      const isWork = category === 'Work';
-      return (
-        <div
-          className={`inline-flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border transition-all duration-300 ${
+      const formatHeaderDate = () => {
+        try {
+          return new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date()).toUpperCase();
+        } catch {
+          return 'TODAY';
+        }
+      };
+
+      const PlayfulSlotMeter = ({ activeTasks, category, isLocked, isShaking }) => {
+        const activeCount = activeTasks.length;
+        const isWork = category === 'Work';
+        return e('div', {
+          className: `inline-flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border transition-all duration-300 ${
             isLocked
               ? 'bg-amber-500/15 border-amber-400/40 text-amber-200 shadow-[0_0_18px_rgba(251,191,36,0.16)]'
               : 'bg-zinc-900/90 border-zinc-800 text-zinc-100 shadow-[0_4px_12px_rgba(0,0,0,0.3)]'
-          } ${isShaking ? 'scale-105 ring-2 ring-amber-400/70' : ''}`}
-          aria-label={`${category} focus capacity: ${activeCount} of 3 slots active`}
-        >
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            {[0, 1, 2].map((idx) => {
+          } ${isShaking ? 'scale-105 ring-2 ring-amber-400/70' : ''}`,
+          'aria-label': `${category} focus capacity: ${activeCount} of 3 slots active`
+        },
+          e('div', { className: 'flex items-center gap-1.5', 'aria-hidden': 'true' },
+            [0, 1, 2].map((idx) => {
               const task = activeTasks[idx];
               let pillClass = 'w-2.5 h-5 rounded-full bg-zinc-800';
               if (task) {
@@ -264,1276 +308,1207 @@
                 else if (isWork) pillClass = 'w-3 h-5 rounded-full bg-gradient-to-b from-rose-400 to-orange-500 shadow-[0_0_10px_rgba(244,63,94,0.45)]';
                 else pillClass = 'w-3 h-5 rounded-full bg-gradient-to-b from-emerald-300 to-teal-500 shadow-[0_0_10px_rgba(16,185,129,0.45)]';
               }
-              return <span key={idx} className={`${pillClass} transition-all duration-300`} />;
-            })}
-          </div>
-          <div className="flex flex-col leading-none">
-            <span className="text-xs font-extrabold tabular-nums tracking-tight">
-              {activeCount}/3 {category}
-            </span>
-            <span className="text-[10px] font-semibold text-zinc-400 mt-0.5">
-              {isLocked ? 'Finish 1 first' : `${3 - activeCount} open`}
-            </span>
-          </div>
-        </div>
-      );
-    };
-
-    function App() {
-      const [tasks, setTasks] = useState(() => {
-        try {
-          const saved = window.localStorage.getItem(STORAGE_KEY);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed)) return parsed;
-          }
-        } catch (err) { console.error(err); }
-        return INITIAL_TASKS;
-      });
-
-      const [deletedIds, setDeletedIds] = useState(() => {
-        try {
-          const saved = window.localStorage.getItem(STORAGE_KEY + '_deleted');
-          if (saved) return JSON.parse(saved);
-        } catch {}
-        return [];
-      });
-
-      const [syncConfig, setSyncConfig] = useState(() => {
-        try {
-          const saved = window.localStorage.getItem(SYNC_CONFIG_KEY);
-          if (saved) return JSON.parse(saved);
-        } catch {}
-        return { token: '', gistId: '' };
-      });
-
-      const [isOnline, setIsOnline] = useState(() =>
-        typeof navigator !== 'undefined' ? navigator.onLine : true
-      );
-      const [hasPendingSync, setHasPendingSync] = useState(() => {
-        try {
-          return window.localStorage.getItem(PENDING_SYNC_KEY) === 'true';
-        } catch {
-          return false;
-        }
-      });
-
-      const [syncStatus, setSyncStatus] = useState('idle');
-      const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
-      const [tokenInput, setTokenInput] = useState(syncConfig.token || '');
-      const [gistIdInput, setGistIdInput] = useState(syncConfig.gistId || '');
-
-      const isConfigured = Boolean(syncConfig.token && syncConfig.gistId);
-      const skipNextPushRef = useRef(false);
-      const isInitialMountRef = useRef(true);
-      const latestTasksRef = useRef(tasks);
-      const latestDeletedRef = useRef(deletedIds);
-
-      useEffect(() => {
-        latestTasksRef.current = tasks;
-        latestDeletedRef.current = deletedIds;
-      }, [tasks, deletedIds]);
-
-      const [filter, setFilter] = useState(getInitialDeviceFilter);
-      const [isSheetOpen, setIsSheetOpen] = useState(false);
-      const [newTitle, setNewTitle] = useState('');
-      const [newCategory, setNewCategory] = useState(getInitialDeviceFilter);
-      const [isCompletedOpen, setIsCompletedOpen] = useState(false);
-      const [isWaitingOpen, setIsWaitingOpen] = useState(false);
-      const [completingId, setCompletingId] = useState(null);
-      const [toast, setToast] = useState('');
-      const [shakeMeter, setShakeMeter] = useState(false);
-      const [dragState, setDragState] = useState(null);
-
-      useEffect(() => {
-        try {
-          window.localStorage.setItem(ACTIVE_FILTER_KEY, filter);
-        } catch (err) { console.error(err); }
-      }, [filter]);
-
-      const [editingId, setEditingId] = useState(null);
-      const [editingTitle, setEditingTitle] = useState('');
-
-      const titleInputRef = useRef(null);
-      const editInputRef = useRef(null);
-      const holdTimerRef = useRef(null);
-      const dragMetaRef = useRef(null);
-      const pendingAnchorAdjustRef = useRef(null);
-      const cardElsRef = useRef(new Map());
-      const formattedDate = useMemo(() => formatHeaderDate(), []);
-
-      useLayoutEffect(() => {
-        const pending = pendingAnchorAdjustRef.current;
-        if (!pending) return;
-        pendingAnchorAdjustRef.current = null;
-        const meta = dragMetaRef.current;
-        const el = cardElsRef.current.get(pending.id);
-        if (meta && meta.isDragging && meta.id === pending.id && el) {
-          el.style.transform = 'none';
-          const newNaturalTop = el.getBoundingClientRect().top;
-          meta.anchorY += newNaturalTop - pending.prevNaturalTop;
-          const dy = pending.clientY - meta.anchorY;
-          el.style.transform = `translate3d(0, ${dy}px, 0) scale(1.02)`;
-        }
-      }, [tasks]);
-
-      const registerCardEl = useCallback((id, el) => {
-        if (el) cardElsRef.current.set(id, el);
-        else cardElsRef.current.delete(id);
-      }, []);
-
-      const triggerToast = useCallback((message) => { setToast(message); }, []);
-
-      const reorderItems = useCallback((sourceId, targetId) => {
-        if (!sourceId || !targetId || sourceId === targetId) return;
-        setTasks((prev) => {
-          const fromIdx = prev.findIndex((t) => t.id === sourceId);
-          const toIdx = prev.findIndex((t) => t.id === targetId);
-          if (fromIdx === -1 || toIdx === -1) return prev;
-          const next = [...prev];
-          const [moved] = next.splice(fromIdx, 1);
-          next.splice(toIdx, 0, moved);
-          return next.map(t => t.id === moved.id ? { ...t, updatedAt: Date.now() } : t);
-        });
-      }, []);
-
-      const activateDrag = useCallback((task, section, startY) => {
-        if (!dragMetaRef.current || dragMetaRef.current.id !== task.id) return;
-        dragMetaRef.current.isDragging = true;
-        dragMetaRef.current.anchorY = startY;
-        document.body.style.overflow = 'hidden';
-        document.body.style.touchAction = 'none';
-        if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(20);
-        setDragState({ id: task.id, section });
-      }, []);
-
-      const handleCardPointerDown = (e, task, section, immediate = false) => {
-        if (e.button !== undefined && e.button !== 0) return;
-        if (!immediate && (e.target.closest('button') || e.target.closest('input'))) return;
-        if (immediate) e.stopPropagation();
-
-        const startX = e.clientX;
-        const startY = e.clientY;
-        if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
-
-        dragMetaRef.current = { id: task.id, section, startX, startY, anchorY: startY, isDragging: false };
-        if (immediate) activateDrag(task, section, startY);
-        else holdTimerRef.current = setTimeout(() => activateDrag(task, section, startY), 160);
+              return e('span', { key: idx, className: `${pillClass} transition-all duration-300` });
+            })
+          ),
+          e('div', { className: 'flex flex-col leading-none' },
+            e('span', { className: 'text-xs font-extrabold tabular-nums tracking-tight' }, `${activeCount}/3 ${category}`),
+            e('span', { className: 'text-[10px] font-semibold text-zinc-400 mt-0.5' }, isLocked ? 'Finish 1 first' : `${3 - activeCount} open`)
+          )
+        );
       };
 
-      useEffect(() => {
-        const updateDragPosition = (clientY) => {
-          const meta = dragMetaRef.current;
-          if (!meta || !meta.isDragging || pendingAnchorAdjustRef.current) return;
-          const activeEl = cardElsRef.current.get(meta.id);
-          if (!activeEl) return;
-
-          const dy = clientY - meta.anchorY;
-          activeEl.style.transform = `translate3d(0, ${dy}px, 0) scale(1.02)`;
-
-          const siblings = [];
-          cardElsRef.current.forEach((el, id) => {
-            if (el.dataset.dragSection === meta.section) {
-              const rect = el.getBoundingClientRect();
-              const naturalTop = id === meta.id ? rect.top - dy : rect.top;
-              siblings.push({ id, el, naturalTop, midY: naturalTop + rect.height / 2 });
+      function App() {
+        const [tasks, setTasks] = useState(() => {
+          try {
+            const saved = window.localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              if (Array.isArray(parsed)) return parsed;
             }
+          } catch (err) { console.error(err); }
+          return INITIAL_TASKS;
+        });
+
+        const [deletedIds, setDeletedIds] = useState(() => {
+          try {
+            const saved = window.localStorage.getItem(STORAGE_KEY + '_deleted');
+            if (saved) return JSON.parse(saved);
+          } catch {}
+          return [];
+        });
+
+        const [syncConfig, setSyncConfig] = useState(() => {
+          try {
+            const saved = window.localStorage.getItem(SYNC_CONFIG_KEY);
+            if (saved) return JSON.parse(saved);
+          } catch {}
+          return { token: '', gistId: '' };
+        });
+
+        const [isOnline, setIsOnline] = useState(() =>
+          typeof navigator !== 'undefined' ? navigator.onLine : true
+        );
+        const [hasPendingSync, setHasPendingSync] = useState(() => {
+          try {
+            return window.localStorage.getItem(PENDING_SYNC_KEY) === 'true';
+          } catch {
+            return false;
+          }
+        });
+
+        const [syncStatus, setSyncStatus] = useState('idle');
+        const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
+        const [tokenInput, setTokenInput] = useState(syncConfig.token || '');
+        const [gistIdInput, setGistIdInput] = useState(syncConfig.gistId || '');
+
+        const isConfigured = Boolean(syncConfig.token && syncConfig.gistId);
+        const skipNextPushRef = useRef(false);
+        const isInitialMountRef = useRef(true);
+        const latestTasksRef = useRef(tasks);
+        const latestDeletedRef = useRef(deletedIds);
+
+        useEffect(() => {
+          latestTasksRef.current = tasks;
+          latestDeletedRef.current = deletedIds;
+        }, [tasks, deletedIds]);
+
+        const [filter, setFilter] = useState(getInitialDeviceFilter);
+        const [isSheetOpen, setIsSheetOpen] = useState(false);
+        const [newTitle, setNewTitle] = useState('');
+        const [newCategory, setNewCategory] = useState(getInitialDeviceFilter);
+        const [isCompletedOpen, setIsCompletedOpen] = useState(false);
+        const [isWaitingOpen, setIsWaitingOpen] = useState(false);
+        const [completingId, setCompletingId] = useState(null);
+        const [toast, setToast] = useState('');
+        const [shakeMeter, setShakeMeter] = useState(false);
+        const [dragState, setDragState] = useState(null);
+
+        useEffect(() => {
+          try {
+            window.localStorage.setItem(ACTIVE_FILTER_KEY, filter);
+          } catch (err) { console.error(err); }
+        }, [filter]);
+
+        const [editingId, setEditingId] = useState(null);
+        const [editingTitle, setEditingTitle] = useState('');
+
+        const titleInputRef = useRef(null);
+        const editInputRef = useRef(null);
+        const holdTimerRef = useRef(null);
+        const dragMetaRef = useRef(null);
+        const pendingAnchorAdjustRef = useRef(null);
+        const cardElsRef = useRef(new Map());
+        const formattedDate = useMemo(() => formatHeaderDate(), []);
+
+        useLayoutEffect(() => {
+          const pending = pendingAnchorAdjustRef.current;
+          if (!pending) return;
+          pendingAnchorAdjustRef.current = null;
+          const meta = dragMetaRef.current;
+          const el = cardElsRef.current.get(pending.id);
+          if (meta && meta.isDragging && meta.id === pending.id && el) {
+            el.style.transform = 'none';
+            const newNaturalTop = el.getBoundingClientRect().top;
+            meta.anchorY += newNaturalTop - pending.prevNaturalTop;
+            const dy = pending.clientY - meta.anchorY;
+            el.style.transform = `translate3d(0, ${dy}px, 0) scale(1.02)`;
+          }
+        }, [tasks]);
+
+        const registerCardEl = useCallback((id, el) => {
+          if (el) cardElsRef.current.set(id, el);
+          else cardElsRef.current.delete(id);
+        }, []);
+
+        const triggerToast = useCallback((message) => { setToast(message); }, []);
+
+        const reorderItems = useCallback((sourceId, targetId) => {
+          if (!sourceId || !targetId || sourceId === targetId) return;
+          setTasks((prev) => {
+            const fromIdx = prev.findIndex((t) => t.id === sourceId);
+            const toIdx = prev.findIndex((t) => t.id === targetId);
+            if (fromIdx === -1 || toIdx === -1) return prev;
+            const next = [...prev];
+            const [moved] = next.splice(fromIdx, 1);
+            next.splice(toIdx, 0, moved);
+            return next.map(t => t.id === moved.id ? { ...t, updatedAt: Date.now() } : t);
           });
-          siblings.sort((a, b) => a.naturalTop - b.naturalTop);
+        }, []);
 
-          const currentIdx = siblings.findIndex((s) => s.id === meta.id);
-          if (currentIdx === -1) return;
-          const currentNaturalTop = siblings[currentIdx].naturalTop;
+        const activateDrag = useCallback((task, section, startY) => {
+          if (!dragMetaRef.current || dragMetaRef.current.id !== task.id) return;
+          dragMetaRef.current.isDragging = true;
+          dragMetaRef.current.anchorY = startY;
+          document.body.style.overflow = 'hidden';
+          document.body.style.touchAction = 'none';
+          if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(20);
+          setDragState({ id: task.id, section });
+        }, []);
 
-          if (currentIdx > 0 && clientY < siblings[currentIdx - 1].midY) {
-            const target = siblings[currentIdx - 1];
-            pendingAnchorAdjustRef.current = { id: meta.id, prevNaturalTop: currentNaturalTop, clientY };
-            reorderItems(meta.id, target.id);
-          } else if (currentIdx < siblings.length - 1 && clientY > siblings[currentIdx + 1].midY) {
-            const target = siblings[currentIdx + 1];
-            pendingAnchorAdjustRef.current = { id: meta.id, prevNaturalTop: currentNaturalTop, clientY };
-            reorderItems(meta.id, target.id);
-          }
-        };
+        const handleCardPointerDown = (ev, task, section, immediate = false) => {
+          if (ev.button !== undefined && ev.button !== 0) return;
+          if (!immediate && (ev.target.closest('button') || ev.target.closest('input'))) return;
+          if (immediate) ev.stopPropagation();
 
-        const handleWindowPointerMove = (e) => {
-          const meta = dragMetaRef.current;
-          if (!meta) return;
-          if (!meta.isDragging) {
-            if (Math.abs(e.clientY - meta.startY) > 10 || Math.abs(e.clientX - meta.startX) > 10) {
-              clearTimeout(holdTimerRef.current);
-              dragMetaRef.current = null;
-            }
-            return;
-          }
-          if (e.cancelable) e.preventDefault();
-          updateDragPosition(e.clientY);
-        };
-
-        const handleWindowTouchMove = (e) => {
-          const meta = dragMetaRef.current;
-          if (!meta || !meta.isDragging) return;
-          if (e.cancelable) e.preventDefault();
-          if (e.touches && e.touches[0]) updateDragPosition(e.touches[0].clientY);
-        };
-
-        const handleWindowPointerEnd = () => {
+          const startX = ev.clientX;
+          const startY = ev.clientY;
           if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
-          if (dragMetaRef.current?.isDragging) {
-            const activeEl = cardElsRef.current.get(dragMetaRef.current.id);
-            if (activeEl) activeEl.style.transform = '';
-            document.body.style.overflow = '';
-            document.body.style.touchAction = '';
-            setDragState(null);
-          }
-          dragMetaRef.current = null;
+
+          dragMetaRef.current = { id: task.id, section, startX, startY, anchorY: startY, isDragging: false };
+          if (immediate) activateDrag(task, section, startY);
+          else holdTimerRef.current = setTimeout(() => activateDrag(task, section, startY), 160);
         };
 
-        window.addEventListener('pointermove', handleWindowPointerMove, { passive: false });
-        window.addEventListener('touchmove', handleWindowTouchMove, { passive: false });
-        window.addEventListener('pointerup', handleWindowPointerEnd);
-        window.addEventListener('touchend', handleWindowPointerEnd);
-        window.addEventListener('touchcancel', handleWindowPointerEnd);
+        useEffect(() => {
+          const updateDragPosition = (clientY) => {
+            const meta = dragMetaRef.current;
+            if (!meta || !meta.isDragging || pendingAnchorAdjustRef.current) return;
+            const activeEl = cardElsRef.current.get(meta.id);
+            if (!activeEl) return;
 
-        return () => {
-          document.body.style.overflow = '';
-          document.body.style.touchAction = '';
-          window.removeEventListener('pointermove', handleWindowPointerMove);
-          window.removeEventListener('touchmove', handleWindowTouchMove);
-          window.removeEventListener('pointerup', handleWindowPointerEnd);
-          window.removeEventListener('touchend', handleWindowPointerEnd);
-          window.removeEventListener('touchcancel', handleWindowPointerEnd);
-        };
-      }, [reorderItems]);
+            const dy = clientY - meta.anchorY;
+            activeEl.style.transform = `translate3d(0, ${dy}px, 0) scale(1.02)`;
 
-      // Helper to mark offline changes queued for later sync
-      const markPendingSync = useCallback((pending) => {
-        setHasPendingSync(pending);
-        try {
-          window.localStorage.setItem(PENDING_SYNC_KEY, pending ? 'true' : 'false');
-        } catch {}
-      }, []);
-
-      // Push local merged tasks to Gist
-      const pushToGist = useCallback(async (nextTasks, currentDeleted, cfg = syncConfig) => {
-        if (!cfg.token || !cfg.gistId) return false;
-        if (typeof navigator !== 'undefined' && !navigator.onLine) {
-          markPendingSync(true);
-          setSyncStatus('offline');
-          return false;
-        }
-        setSyncStatus('syncing');
-        try {
-          const payload = { tasks: nextTasks, deletedIds: currentDeleted };
-          const res = await fetch(`https://api.github.com/gists/${cfg.gistId.trim()}`, {
-            method: 'PATCH',
-            headers: {
-              Authorization: `Bearer ${cfg.token.trim()}`,
-              Accept: 'application/vnd.github+json',
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              files: {
-                [GIST_FILENAME]: { content: JSON.stringify(payload, null, 2) }
-              }
-            }),
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          markPendingSync(false);
-          setSyncStatus('synced');
-          return true;
-        } catch (err) {
-          console.error(err);
-          markPendingSync(true);
-          setSyncStatus(navigator.onLine ? 'error' : 'offline');
-          return false;
-        }
-      }, [syncConfig, markPendingSync]);
-
-      // Pull from Gist, merge by timestamp, and optionally push offline changes back
-      const syncWithGist = useCallback(async (cfg = syncConfig, silent = false, pushOfflineAfterMerge = false) => {
-        if (!cfg.token || !cfg.gistId) return;
-        if (typeof navigator !== 'undefined' && !navigator.onLine) {
-          setSyncStatus('offline');
-          if (!silent) triggerToast('Offline — changes saved locally & queued');
-          return;
-        }
-        setSyncStatus('syncing');
-        try {
-          const res = await fetch(`https://api.github.com/gists/${cfg.gistId.trim()}`, {
-            headers: { Authorization: `Bearer ${cfg.token.trim()}`, Accept: 'application/vnd.github+json' },
-            cache: 'no-store',
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          const file = data.files && data.files[GIST_FILENAME];
-
-          let mergedTasks = latestTasksRef.current;
-          let allDeleted = latestDeletedRef.current;
-
-          if (file && file.content) {
-            const remotePayload = JSON.parse(file.content);
-            const remoteTasks = Array.isArray(remotePayload) ? remotePayload : (remotePayload.tasks || []);
-            const remoteDeleted = Array.isArray(remotePayload.deletedIds) ? remotePayload.deletedIds : [];
-
-            const taskMap = new Map();
-            latestTasksRef.current.forEach(t => taskMap.set(t.id, t));
-
-            remoteTasks.forEach(rt => {
-              const lt = taskMap.get(rt.id);
-              if (!lt || (rt.updatedAt || 0) > (lt.updatedAt || 0)) {
-                taskMap.set(rt.id, rt);
+            const siblings = [];
+            cardElsRef.current.forEach((el, id) => {
+              if (el.dataset.dragSection === meta.section) {
+                const rect = el.getBoundingClientRect();
+                const naturalTop = id === meta.id ? rect.top - dy : rect.top;
+                siblings.push({ id, el, naturalTop, midY: naturalTop + rect.height / 2 });
               }
             });
+            siblings.sort((a, b) => a.naturalTop - b.naturalTop);
 
-            allDeleted = Array.from(new Set([...latestDeletedRef.current, ...remoteDeleted]));
-            mergedTasks = Array.from(taskMap.values()).filter(t => !allDeleted.includes(t.id));
+            const currentIdx = siblings.findIndex((s) => s.id === meta.id);
+            if (currentIdx === -1) return;
+            const currentNaturalTop = siblings[currentIdx].naturalTop;
 
-            skipNextPushRef.current = true;
-            setTasks(mergedTasks);
-            setDeletedIds(allDeleted);
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedTasks));
-            window.localStorage.setItem(STORAGE_KEY + '_deleted', JSON.stringify(allDeleted));
-          }
-
-          if (pushOfflineAfterMerge || hasPendingSync) {
-            const pushed = await pushToGist(mergedTasks, allDeleted, cfg);
-            if (pushed && !silent) {
-              triggerToast('Back online! Offline edits synced');
+            if (currentIdx > 0 && clientY < siblings[currentIdx - 1].midY) {
+              const target = siblings[currentIdx - 1];
+              pendingAnchorAdjustRef.current = { id: meta.id, prevNaturalTop: currentNaturalTop, clientY };
+              reorderItems(meta.id, target.id);
+            } else if (currentIdx < siblings.length - 1 && clientY > siblings[currentIdx + 1].midY) {
+              const target = siblings[currentIdx + 1];
+              pendingAnchorAdjustRef.current = { id: meta.id, prevNaturalTop: currentNaturalTop, clientY };
+              reorderItems(meta.id, target.id);
             }
-          } else {
+          };
+
+          const handleWindowPointerMove = (ev) => {
+            const meta = dragMetaRef.current;
+            if (!meta) return;
+            if (!meta.isDragging) {
+              if (Math.abs(ev.clientY - meta.startY) > 10 || Math.abs(ev.clientX - meta.startX) > 10) {
+                clearTimeout(holdTimerRef.current);
+                dragMetaRef.current = null;
+              }
+              return;
+            }
+            if (ev.cancelable) ev.preventDefault();
+            updateDragPosition(ev.clientY);
+          };
+
+          const handleWindowTouchMove = (ev) => {
+            const meta = dragMetaRef.current;
+            if (!meta || !meta.isDragging) return;
+            if (ev.cancelable) ev.preventDefault();
+            if (ev.touches && ev.touches[0]) updateDragPosition(ev.touches[0].clientY);
+          };
+
+          const handleWindowPointerEnd = () => {
+            if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+            if (dragMetaRef.current?.isDragging) {
+              const activeEl = cardElsRef.current.get(dragMetaRef.current.id);
+              if (activeEl) activeEl.style.transform = '';
+              document.body.style.overflow = '';
+              document.body.style.touchAction = '';
+              setDragState(null);
+            }
+            dragMetaRef.current = null;
+          };
+
+          window.addEventListener('pointermove', handleWindowPointerMove, { passive: false });
+          window.addEventListener('touchmove', handleWindowTouchMove, { passive: false });
+          window.addEventListener('pointerup', handleWindowPointerEnd);
+          window.addEventListener('touchend', handleWindowPointerEnd);
+          window.addEventListener('touchcancel', handleWindowPointerEnd);
+
+          return () => {
+            document.body.style.overflow = '';
+            document.body.style.touchAction = '';
+            window.removeEventListener('pointermove', handleWindowPointerMove);
+            window.removeEventListener('touchmove', handleWindowTouchMove);
+            window.removeEventListener('pointerup', handleWindowPointerEnd);
+            window.removeEventListener('touchend', handleWindowPointerEnd);
+            window.removeEventListener('touchcancel', handleWindowPointerEnd);
+          };
+        }, [reorderItems]);
+
+        const markPendingSync = useCallback((pending) => {
+          setHasPendingSync(pending);
+          try {
+            window.localStorage.setItem(PENDING_SYNC_KEY, pending ? 'true' : 'false');
+          } catch {}
+        }, []);
+
+        const pushToGist = useCallback(async (nextTasks, currentDeleted, cfg = syncConfig) => {
+          if (!cfg.token || !cfg.gistId) return false;
+          if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            markPendingSync(true);
+            setSyncStatus('offline');
+            return false;
+          }
+          setSyncStatus('syncing');
+          try {
+            const payload = { tasks: nextTasks, deletedIds: currentDeleted };
+            const res = await fetch(`https://api.github.com/gists/${cfg.gistId.trim()}`, {
+              method: 'PATCH',
+              headers: {
+                Authorization: `Bearer ${cfg.token.trim()}`,
+                Accept: 'application/vnd.github+json',
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                files: {
+                  [GIST_FILENAME]: { content: JSON.stringify(payload, null, 2) }
+                }
+              }),
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            markPendingSync(false);
             setSyncStatus('synced');
-            if (!silent) triggerToast('Synced & merged with Cloud');
+            return true;
+          } catch (err) {
+            console.error(err);
+            markPendingSync(true);
+            setSyncStatus(navigator.onLine ? 'error' : 'offline');
+            return false;
           }
-        } catch (err) {
-          console.error(err);
-          setSyncStatus(navigator.onLine ? 'error' : 'offline');
-          if (!silent) triggerToast('Sync failed — will retry automatically');
-        }
-      }, [syncConfig, hasPendingSync, pushToGist, triggerToast]);
+        }, [syncConfig, markPendingSync]);
 
-      // Monitor browser online/offline transitions
-      useEffect(() => {
-        const handleOnline = () => {
-          setIsOnline(true);
-          if (isConfigured) {
-            syncWithGist(syncConfig, false, true);
-          } else {
-            triggerToast('Back online');
+        const syncWithGist = useCallback(async (cfg = syncConfig, silent = false, pushOfflineAfterMerge = false) => {
+          if (!cfg.token || !cfg.gistId) return;
+          if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            setSyncStatus('offline');
+            if (!silent) triggerToast('Offline — changes saved locally & queued');
+            return;
           }
-        };
+          setSyncStatus('syncing');
+          try {
+            const res = await fetch(`https://api.github.com/gists/${cfg.gistId.trim()}`, {
+              headers: { Authorization: `Bearer ${cfg.token.trim()}`, Accept: 'application/vnd.github+json' },
+              cache: 'no-store',
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const file = data.files && data.files[GIST_FILENAME];
 
-        const handleOffline = () => {
-          setIsOnline(false);
-          setSyncStatus('offline');
-          triggerToast('You are offline — changes saved locally');
-        };
+            let mergedTasks = latestTasksRef.current;
+            let allDeleted = latestDeletedRef.current;
 
-        window.addEventListener('online', handleOnline);
-        window.addEventListener('offline', handleOffline);
-        return () => {
-          window.removeEventListener('online', handleOnline);
-          window.removeEventListener('offline', handleOffline);
-        };
-      }, [isConfigured, syncConfig, syncWithGist, triggerToast]);
+            if (file && file.content) {
+              const remotePayload = JSON.parse(file.content);
+              const remoteTasks = Array.isArray(remotePayload) ? remotePayload : (remotePayload.tasks || []);
+              const remoteDeleted = Array.isArray(remotePayload.deletedIds) ? remotePayload.deletedIds : [];
 
-      // Initial sync on load & tab visibility change
-      useEffect(() => {
-        if (!isConfigured) return;
-        syncWithGist(syncConfig, true, hasPendingSync);
-        const handleVisibility = () => {
-          if (document.visibilityState === 'visible' && navigator.onLine) {
-            syncWithGist(syncConfig, true, hasPendingSync);
+              const taskMap = new Map();
+              latestTasksRef.current.forEach(t => taskMap.set(t.id, t));
+
+              remoteTasks.forEach(rt => {
+                const lt = taskMap.get(rt.id);
+                if (!lt || (rt.updatedAt || 0) > (lt.updatedAt || 0)) {
+                  taskMap.set(rt.id, rt);
+                }
+              });
+
+              allDeleted = Array.from(new Set([...latestDeletedRef.current, ...remoteDeleted]));
+              mergedTasks = Array.from(taskMap.values()).filter(t => !allDeleted.includes(t.id));
+
+              skipNextPushRef.current = true;
+              setTasks(mergedTasks);
+              setDeletedIds(allDeleted);
+              window.localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedTasks));
+              window.localStorage.setItem(STORAGE_KEY + '_deleted', JSON.stringify(allDeleted));
+            }
+
+            if (pushOfflineAfterMerge || hasPendingSync) {
+              const pushed = await pushToGist(mergedTasks, allDeleted, cfg);
+              if (pushed && !silent) {
+                triggerToast('Back online! Offline edits synced');
+              }
+            } else {
+              setSyncStatus('synced');
+              if (!silent) triggerToast('Synced & merged with Cloud');
+            }
+          } catch (err) {
+            console.error(err);
+            setSyncStatus(navigator.onLine ? 'error' : 'offline');
+            if (!silent) triggerToast('Sync failed — will retry automatically');
           }
-        };
-        document.addEventListener('visibilitychange', handleVisibility);
-        return () => document.removeEventListener('visibilitychange', handleVisibility);
-      }, [isConfigured, syncConfig, syncWithGist, hasPendingSync]);
+        }, [syncConfig, hasPendingSync, pushToGist, triggerToast]);
 
-      // Persist changes locally and push (or queue if offline)
-      useEffect(() => {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-          window.localStorage.setItem(STORAGE_KEY + '_deleted', JSON.stringify(deletedIds));
-        } catch (err) { console.error(err); }
+        useEffect(() => {
+          const handleOnline = () => {
+            setIsOnline(true);
+            if (isConfigured) {
+              syncWithGist(syncConfig, false, true);
+            } else {
+              triggerToast('Back online');
+            }
+          };
 
-        if (isInitialMountRef.current) {
-          isInitialMountRef.current = false;
-          return;
-        }
+          const handleOffline = () => {
+            setIsOnline(false);
+            setSyncStatus('offline');
+            triggerToast('You are offline — changes saved locally');
+          };
 
-        if (skipNextPushRef.current) {
-          skipNextPushRef.current = false;
-          return;
-        }
+          window.addEventListener('online', handleOnline);
+          window.addEventListener('offline', handleOffline);
+          return () => {
+            window.removeEventListener('online', handleOnline);
+            window.removeEventListener('offline', handleOffline);
+          };
+        }, [isConfigured, syncConfig, syncWithGist, triggerToast]);
 
-        if (!isConfigured || dragState) return;
+        useEffect(() => {
+          if (!isConfigured) return;
+          syncWithGist(syncConfig, true, hasPendingSync);
+          const handleVisibility = () => {
+            if (document.visibilityState === 'visible' && navigator.onLine) {
+              syncWithGist(syncConfig, true, hasPendingSync);
+            }
+          };
+          document.addEventListener('visibilitychange', handleVisibility);
+          return () => document.removeEventListener('visibilitychange', handleVisibility);
+        }, [isConfigured, syncConfig, syncWithGist, hasPendingSync]);
 
-        if (!isOnline) {
-          markPendingSync(true);
-          setSyncStatus('offline');
-          return;
-        }
+        useEffect(() => {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            window.localStorage.setItem(STORAGE_KEY + '_deleted', JSON.stringify(deletedIds));
+          } catch (err) { console.error(err); }
 
-        const timer = setTimeout(() => {
-          pushToGist(tasks, deletedIds, syncConfig);
-        }, 650);
-        return () => clearTimeout(timer);
-      }, [tasks, deletedIds, isConfigured, isOnline, syncConfig, pushToGist, dragState, markPendingSync]);
+          if (isInitialMountRef.current) {
+            isInitialMountRef.current = false;
+            return;
+          }
 
-      useEffect(() => {
-        if (isSheetOpen) {
-          const timer = setTimeout(() => titleInputRef.current?.focus(), 60);
+          if (skipNextPushRef.current) {
+            skipNextPushRef.current = false;
+            return;
+          }
+
+          if (!isConfigured || dragState) return;
+
+          if (!isOnline) {
+            markPendingSync(true);
+            setSyncStatus('offline');
+            return;
+          }
+
+          const timer = setTimeout(() => {
+            pushToGist(tasks, deletedIds, syncConfig);
+          }, 650);
           return () => clearTimeout(timer);
-        }
-      }, [isSheetOpen]);
+        }, [tasks, deletedIds, isConfigured, isOnline, syncConfig, pushToGist, dragState, markPendingSync]);
 
-      useEffect(() => {
-        if (editingId) {
-          const timer = setTimeout(() => editInputRef.current?.focus(), 50);
+        useEffect(() => {
+          if (isSheetOpen) {
+            const timer = setTimeout(() => titleInputRef.current?.focus(), 60);
+            return () => clearTimeout(timer);
+          }
+        }, [isSheetOpen]);
+
+        useEffect(() => {
+          if (editingId) {
+            const timer = setTimeout(() => editInputRef.current?.focus(), 50);
+            return () => clearTimeout(timer);
+          }
+        }, [editingId]);
+
+        useEffect(() => {
+          const onKeyDown = (ev) => {
+            if (ev.key === 'Escape') {
+              setIsSheetOpen(false);
+              setIsSyncModalOpen(false);
+              setEditingId(null);
+            }
+          };
+          window.addEventListener('keydown', onKeyDown);
+          return () => window.removeEventListener('keydown', onKeyDown);
+        }, []);
+
+        useEffect(() => {
+          if (!toast) return;
+          const timer = setTimeout(() => setToast(''), 2800);
           return () => clearTimeout(timer);
-        }
-      }, [editingId]);
+        }, [toast]);
 
-      useEffect(() => {
-        const onKeyDown = (e) => {
-          if (e.key === 'Escape') {
-            setIsSheetOpen(false);
-            setIsSyncModalOpen(false);
-            setEditingId(null);
+        const handleSaveSyncSettings = async (ev) => {
+          ev.preventDefault();
+          const cleanCfg = { token: tokenInput.trim(), gistId: gistIdInput.trim() };
+          setSyncConfig(cleanCfg);
+          window.localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cleanCfg));
+          setIsSyncModalOpen(false);
+          if (cleanCfg.token && cleanCfg.gistId) await syncWithGist(cleanCfg, false, hasPendingSync);
+          else {
+            setSyncStatus('idle');
+            markPendingSync(false);
+            triggerToast('Cloud sync disconnected');
           }
         };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-      }, []);
 
-      useEffect(() => {
-        if (!toast) return;
-        const timer = setTimeout(() => setToast(''), 2800);
-        return () => clearTimeout(timer);
-      }, [toast]);
+        const workActive = useMemo(() => tasks.filter((t) => t.status === 'active' && t.category === 'Work'), [tasks]);
+        const personalActive = useMemo(() => tasks.filter((t) => t.status === 'active' && t.category === 'Personal'), [tasks]);
 
-      const handleSaveSyncSettings = async (e) => {
-        e.preventDefault();
-        const cleanCfg = { token: tokenInput.trim(), gistId: gistIdInput.trim() };
-        setSyncConfig(cleanCfg);
-        window.localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cleanCfg));
-        setIsSyncModalOpen(false);
-        if (cleanCfg.token && cleanCfg.gistId) await syncWithGist(cleanCfg, false, hasPendingSync);
-        else {
-          setSyncStatus('idle');
-          markPendingSync(false);
-          triggerToast('Cloud sync disconnected');
-        }
-      };
+        const visibleActive = useMemo(() => filter === 'Work' ? workActive : personalActive, [filter, workActive, personalActive]);
+        const visibleQueue = useMemo(() => tasks.filter((t) => t.status === 'backlog' && t.category === filter), [tasks, filter]);
+        const visibleWaiting = useMemo(() => tasks.filter((t) => t.status === 'waiting' && t.category === filter), [tasks, filter]);
+        const visibleCompleted = useMemo(() => tasks.filter((t) => t.status === 'completed' && t.category === filter).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0)), [tasks, filter]);
 
-      const workActive = useMemo(() => tasks.filter((t) => t.status === 'active' && t.category === 'Work'), [tasks]);
-      const personalActive = useMemo(() => tasks.filter((t) => t.status === 'active' && t.category === 'Personal'), [tasks]);
+        const activeCount = visibleActive.length;
+        const isLocked = activeCount >= 3;
+        const openSlotsCount = Math.max(0, 3 - activeCount);
 
-      const visibleActive = useMemo(() => filter === 'Work' ? workActive : personalActive, [filter, workActive, personalActive]);
-      const visibleQueue = useMemo(() => tasks.filter((t) => t.status === 'backlog' && t.category === filter), [tasks, filter]);
-      const visibleWaiting = useMemo(() => tasks.filter((t) => t.status === 'waiting' && t.category === filter), [tasks, filter]);
-      const visibleCompleted = useMemo(() => tasks.filter((t) => t.status === 'completed' && t.category === filter).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0)), [tasks, filter]);
+        const modalCategoryActiveCount = newCategory === 'Work' ? workActive.length : personalActive.length;
+        const isModalCategoryLocked = modalCategoryActiveCount >= 3;
 
-      const activeCount = visibleActive.length;
-      const isLocked = activeCount >= 3;
-      const openSlotsCount = Math.max(0, 3 - activeCount);
+        const filterCounts = useMemo(() => {
+          const nonCompleted = tasks.filter((t) => t.status !== 'completed');
+          return {
+            Work: nonCompleted.filter((t) => t.category === 'Work').length,
+            Personal: nonCompleted.filter((t) => t.category === 'Personal').length,
+          };
+        }, [tasks]);
 
-      const modalCategoryActiveCount = newCategory === 'Work' ? workActive.length : personalActive.length;
-      const isModalCategoryLocked = modalCategoryActiveCount >= 3;
-
-      const filterCounts = useMemo(() => {
-        const nonCompleted = tasks.filter((t) => t.status !== 'completed');
-        return {
-          Work: nonCompleted.filter((t) => t.category === 'Work').length,
-          Personal: nonCompleted.filter((t) => t.category === 'Personal').length,
-        };
-      }, [tasks]);
-
-      const triggerLockedFeedback = (cat = filter) => {
-        setShakeMeter(true);
-        triggerToast(`3/3 ${cat} active! Complete or park 1 ${cat} task to unlock.`);
-        setTimeout(() => setShakeMeter(false), 450);
-      };
-
-      const handleFilterChange = (nextTab) => {
-        setFilter(nextTab);
-        setNewCategory(nextTab);
-      };
-
-      const openAddSheet = () => {
-        setNewCategory(filter);
-        setIsSheetOpen(true);
-      };
-
-      const handleAddTask = (e, targetMode = 'backlog') => {
-        if (e) e.preventDefault();
-        const cleanTitle = newTitle.trim();
-        if (!cleanTitle) {
-          titleInputRef.current?.focus();
-          return;
-        }
-
-        const catActiveCount = tasks.filter((t) => t.status === 'active' && t.category === newCategory).length;
-        const canFocusNow = targetMode === 'active' && catActiveCount < 3;
-        const newTask = {
-          id: generateId(),
-          title: cleanTitle,
-          category: newCategory,
-          status: canFocusNow ? 'active' : 'backlog',
-          updatedAt: Date.now(),
-          completedAt: null,
+        const triggerLockedFeedback = (cat = filter) => {
+          setShakeMeter(true);
+          triggerToast(`3/3 ${cat} active! Complete or park 1 ${cat} task to unlock.`);
+          setTimeout(() => setShakeMeter(false), 450);
         };
 
-        setTasks((prev) => [...prev, newTask]);
-        setNewTitle('');
-        setFilter(newCategory);
-        setIsSheetOpen(false);
-        triggerToast(canFocusNow ? `Added to ${newCategory} Focus!` : `Added to ${newCategory} Up Next`);
-      };
+        const handleFilterChange = (nextTab) => {
+          setFilter(nextTab);
+          setNewCategory(nextTab);
+        };
 
-      const handleCompleteTask = (id) => {
-        if (completingId) return;
-        setCompletingId(id);
-        setTimeout(() => {
-          setTasks((prev) => prev.map((t) => t.id === id ? { ...t, status: 'completed', completedAt: Date.now(), updatedAt: Date.now() } : t));
-          setCompletingId(null);
-          triggerToast(`Nice work! 1 ${filter} focus spot unlocked`);
-        }, 220);
-      };
+        const openAddSheet = () => {
+          setNewCategory(filter);
+          setIsSheetOpen(true);
+        };
 
-      const handleReturnToQueue = (id) => {
-        setTasks((prev) => prev.map((t) => t.id === id ? { ...t, status: 'backlog', updatedAt: Date.now() } : t));
-        triggerToast('Moved back to Up Next');
-      };
+        const handleAddTask = (ev, targetMode = 'backlog') => {
+          if (ev) ev.preventDefault();
+          const cleanTitle = newTitle.trim();
+          if (!cleanTitle) {
+            titleInputRef.current?.focus();
+            return;
+          }
 
-      const handleParkTask = (id) => {
-        setTasks((prev) => prev.map((t) => t.id === id ? { ...t, status: 'waiting', updatedAt: Date.now() } : t));
-        triggerToast('Parked to Waiting On shelf');
-      };
+          const catActiveCount = tasks.filter((t) => t.status === 'active' && t.category === newCategory).length;
+          const canFocusNow = targetMode === 'active' && catActiveCount < 3;
+          const newTask = {
+            id: generateId(),
+            title: cleanTitle,
+            category: newCategory,
+            status: canFocusNow ? 'active' : 'backlog',
+            updatedAt: Date.now(),
+            completedAt: null,
+          };
 
-      const handleUnparkTask = (id) => {
-        const target = tasks.find((t) => t.id === id);
-        if (!target) return;
-        const catActiveCount = tasks.filter((t) => t.status === 'active' && t.category === target.category).length;
-        if (catActiveCount >= 3) {
-          triggerLockedFeedback(target.category);
-          return;
-        }
-        setTasks((prev) => prev.map((t) => t.id === id ? { ...t, status: 'active', updatedAt: Date.now() } : t));
-        triggerToast('Moved back to Focus Now');
-      };
+          setTasks((prev) => [...prev, newTask]);
+          setNewTitle('');
+          setFilter(newCategory);
+          setIsSheetOpen(false);
+          triggerToast(canFocusNow ? `Added to ${newCategory} Focus!` : `Added to ${newCategory} Up Next`);
+        };
 
-      const handlePromoteToFocus = (id) => {
-        const target = tasks.find((t) => t.id === id);
-        if (!target) return;
-        const catActiveCount = tasks.filter((t) => t.status === 'active' && t.category === target.category).length;
-        if (catActiveCount >= 3) {
-          triggerLockedFeedback(target.category);
-          return;
-        }
-        setTasks((prev) => prev.map((t) => t.id === id ? { ...t, status: 'active', updatedAt: Date.now() } : t));
-        triggerToast('Moved to Focus Now');
-      };
+        const handleCompleteTask = (id) => {
+          if (completingId) return;
+          setCompletingId(id);
+          setTimeout(() => {
+            setTasks((prev) => prev.map((t) => t.id === id ? { ...t, status: 'completed', completedAt: Date.now(), updatedAt: Date.now() } : t));
+            setCompletingId(null);
+            triggerToast(`Nice work! 1 ${filter} focus spot unlocked`);
+          }, 220);
+        };
 
-      const handleDeleteTask = (id) => {
-        setTasks((prev) => prev.filter((t) => t.id !== id));
-        setDeletedIds((prev) => [...prev, id]);
-        triggerToast('Task removed');
-      };
+        const handleReturnToQueue = (id) => {
+          setTasks((prev) => prev.map((t) => t.id === id ? { ...t, status: 'backlog', updatedAt: Date.now() } : t));
+          triggerToast('Moved back to Up Next');
+        };
 
-      const handleRestoreTask = (id) => {
-        const target = tasks.find((t) => t.id === id);
-        if (!target) return;
-        const catActiveCount = tasks.filter((t) => t.status === 'active' && t.category === target.category).length;
-        const nextStatus = catActiveCount < 3 ? 'active' : 'backlog';
-        setTasks((prev) => prev.map((t) => t.id === id ? { ...t, status: nextStatus, completedAt: null, updatedAt: Date.now() } : t));
-        triggerToast(nextStatus === 'active' ? 'Restored to Focus Now' : 'Restored to Up Next');
-      };
+        const handleParkTask = (id) => {
+          setTasks((prev) => prev.map((t) => t.id === id ? { ...t, status: 'waiting', updatedAt: Date.now() } : t));
+          triggerToast('Parked to Waiting On shelf');
+        };
 
-      const handleSaveEdit = (id) => {
-        const clean = editingTitle.trim();
-        if (clean) {
-          setTasks((prev) => prev.map((t) => t.id === id ? { ...t, title: clean, updatedAt: Date.now() } : t));
-          triggerToast('Task updated');
-        }
-        setEditingId(null);
-      };
+        const handleUnparkTask = (id) => {
+          const target = tasks.find((t) => t.id === id);
+          if (!target) return;
+          const catActiveCount = tasks.filter((t) => t.status === 'active' && t.category === target.category).length;
+          if (catActiveCount >= 3) {
+            triggerLockedFeedback(target.category);
+            return;
+          }
+          setTasks((prev) => prev.map((t) => t.id === id ? { ...t, status: 'active', updatedAt: Date.now() } : t));
+          triggerToast('Moved back to Focus Now');
+        };
 
-      const handleResetDemoData = () => {
-        setTasks(INITIAL_TASKS);
-        setDeletedIds([]);
-        setIsCompletedOpen(false);
-        setIsWaitingOpen(false);
-        triggerToast('Sample tasks restored');
-      };
+        const handlePromoteToFocus = (id) => {
+          const target = tasks.find((t) => t.id === id);
+          if (!target) return;
+          const catActiveCount = tasks.filter((t) => t.status === 'active' && t.category === target.category).length;
+          if (catActiveCount >= 3) {
+            triggerLockedFeedback(target.category);
+            return;
+          }
+          setTasks((prev) => prev.map((t) => t.id === id ? { ...t, status: 'active', updatedAt: Date.now() } : t));
+          triggerToast('Moved to Focus Now');
+        };
 
-      const isWorkTab = filter === 'Work';
+        const handleDeleteTask = (id) => {
+          setTasks((prev) => prev.filter((t) => t.id !== id));
+          setDeletedIds((prev) => [...prev, id]);
+          triggerToast('Task removed');
+        };
 
-      return (
-        <div className="min-h-screen bg-[#07080B] md:py-8 md:px-6 lg:px-10 flex items-start justify-center">
-          <div className="relative w-full max-w-[420px] md:max-w-5xl min-h-screen md:min-h-[760px] bg-[#0F1117] md:rounded-[36px] md:border md:border-zinc-800/90 md:shadow-[0_28px_70px_-15px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden">
-            <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 w-60 md:w-96 h-60 md:h-96 rounded-full bg-gradient-to-br from-rose-500/15 via-amber-500/10 to-emerald-500/10 blur-3xl" />
+        const handleRestoreTask = (id) => {
+          const target = tasks.find((t) => t.id === id);
+          if (!target) return;
+          const catActiveCount = tasks.filter((t) => t.status === 'active' && t.category === target.category).length;
+          const nextStatus = catActiveCount < 3 ? 'active' : 'backlog';
+          setTasks((prev) => prev.map((t) => t.id === id ? { ...t, status: nextStatus, completedAt: null, updatedAt: Date.now() } : t));
+          triggerToast(nextStatus === 'active' ? 'Restored to Focus Now' : 'Restored to Up Next');
+        };
 
-            {/* Sticky Header */}
-            <header className="sticky top-0 z-20 bg-[#0F1117]/85 backdrop-blur-xl px-5 md:px-8 pt-5 md:pt-7 pb-4 md:pb-5 border-b border-zinc-800/80">
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-4 md:mb-0">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.09em] text-amber-300/85 uppercase">
-                    <Icon.Moon className="w-3.5 h-3.5 text-amber-400" />
-                    <span>{formattedDate}</span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <h1 className="text-[28px] md:text-[32px] font-extrabold tracking-[-0.03em] text-white leading-tight">Triad</h1>
+        const handleSaveEdit = (id) => {
+          const clean = editingTitle.trim();
+          if (clean) {
+            setTasks((prev) => prev.map((t) => t.id === id ? { ...t, title: clean, updatedAt: Date.now() } : t));
+            triggerToast('Task updated');
+          }
+          setEditingId(null);
+        };
 
-                    <button
-                      type="button"
-                      onClick={() => {
+        const handleResetDemoData = () => {
+          setTasks(INITIAL_TASKS);
+          setDeletedIds([]);
+          setIsCompletedOpen(false);
+          setIsWaitingOpen(false);
+          triggerToast('Sample tasks restored');
+        };
+
+        const isWorkTab = filter === 'Work';
+
+        const renderTabButtons = (isDesktop) =>
+          [
+            { id: 'Work', icon: Icon.Briefcase, activeStyle: 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-[0_4px_14px_rgba(244,63,94,0.35)]', badgeStyle: 'bg-black/20 text-white' },
+            { id: 'Personal', icon: Icon.Sparkles, activeStyle: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-[0_4px_14px_rgba(16,185,129,0.35)]', badgeStyle: 'bg-black/20 text-white' },
+          ].map((tab) => {
+            const isSelected = filter === tab.id;
+            const TabIcon = tab.icon;
+            return e('button', {
+              key: tab.id,
+              type: 'button',
+              'aria-pressed': isSelected,
+              onClick: () => handleFilterChange(tab.id),
+              className: `${isDesktop ? 'min-h-[38px] px-4' : 'min-h-[40px]'} rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer focus:outline-none ${isSelected ? tab.activeStyle : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'}`
+            },
+              e(TabIcon, { className: 'w-3.5 h-3.5' }),
+              e('span', null, tab.id),
+              e('span', { className: `px-1.5 py-0.2 rounded-full text-[10px] tabular-nums ${isSelected ? tab.badgeStyle : 'bg-zinc-800 text-zinc-400'}` }, filterCounts[tab.id])
+            );
+          });
+
+        return e('div', { className: 'min-h-screen bg-[#07080B] md:py-8 md:px-6 lg:px-10 flex items-start justify-center' },
+          e('div', { className: 'relative w-full max-w-[420px] md:max-w-5xl min-h-screen md:min-h-[760px] bg-[#0F1117] md:rounded-[36px] md:border md:border-zinc-800/90 md:shadow-[0_28px_70px_-15px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden' },
+            e('div', { 'aria-hidden': 'true', className: 'pointer-events-none absolute -top-24 -right-16 w-60 md:w-96 h-60 md:h-96 rounded-full bg-gradient-to-br from-rose-500/15 via-amber-500/10 to-emerald-500/10 blur-3xl' }),
+
+            // Sticky Header
+            e('header', { className: 'sticky top-0 z-20 bg-[#0F1117]/85 backdrop-blur-xl px-5 md:px-8 pt-5 md:pt-7 pb-4 md:pb-5 border-b border-zinc-800/80' },
+              e('div', { className: 'flex flex-wrap items-center justify-between gap-3 mb-4 md:mb-0' },
+                e('div', null,
+                  e('div', { className: 'inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.09em] text-amber-300/85 uppercase' },
+                    e(Icon.Moon, { className: 'w-3.5 h-3.5 text-amber-400' }),
+                    e('span', null, formattedDate)
+                  ),
+                  e('div', { className: 'flex items-center gap-2.5' },
+                    e('h1', { className: 'text-[28px] md:text-[32px] font-extrabold tracking-[-0.03em] text-white leading-tight' }, 'Triad'),
+                    e('button', {
+                      type: 'button',
+                      onClick: () => {
                         setTokenInput(syncConfig.token || '');
                         setGistIdInput(syncConfig.gistId || '');
                         setIsSyncModalOpen(true);
-                      }}
-                      title={!isOnline ? 'Offline — changes saved locally and will sync when back online' : 'Configure GitHub Cloud Sync'}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-all cursor-pointer ${
+                      },
+                      title: !isOnline ? 'Offline — changes saved locally and will sync when back online' : 'Configure GitHub Cloud Sync',
+                      className: `inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-all cursor-pointer ${
                         !isOnline ? 'bg-amber-500/15 border-amber-400/35 text-amber-300' :
                         !isConfigured ? 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700' :
                         syncStatus === 'error' ? 'bg-rose-500/15 border-rose-500/30 text-rose-300' :
                         syncStatus === 'syncing' || hasPendingSync ? 'bg-amber-500/15 border-amber-400/30 text-amber-300' :
                         'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                      }`}
-                    >
-                      {!isOnline ? <Icon.CloudOff className="w-3 h-3" /> : <Icon.Cloud className="w-3 h-3" />}
-                      <span>
-                        {!isOnline
+                      }`
+                    },
+                      !isOnline ? e(Icon.CloudOff, { className: 'w-3 h-3' }) : e(Icon.Cloud, { className: 'w-3 h-3' }),
+                      e('span', null,
+                        !isOnline
                           ? hasPendingSync ? 'Offline • Queued' : 'Offline'
                           : !isConfigured ? 'Sync'
                           : syncStatus === 'syncing' ? 'Syncing...'
                           : hasPendingSync ? 'Pending'
                           : syncStatus === 'error' ? 'Sync Err'
-                          : 'Synced'}
-                      </span>
-                    </button>
+                          : 'Synced'
+                      )
+                    ),
+                    isConfigured && isOnline && e('button', {
+                      type: 'button',
+                      onClick: () => syncWithGist(syncConfig, false, hasPendingSync),
+                      'aria-label': 'Refresh from cloud',
+                      title: 'Sync now',
+                      className: 'w-6 h-6 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer'
+                    },
+                      e(Icon.RefreshCw, { className: `w-3 h-3 ${syncStatus === 'syncing' ? 'animate-spin' : ''}` })
+                    )
+                  )
+                ),
 
-                    {isConfigured && isOnline && (
-                      <button
-                        type="button"
-                        onClick={() => syncWithGist(syncConfig, false, hasPendingSync)}
-                        aria-label="Refresh from cloud"
-                        title="Sync now"
-                        className="w-6 h-6 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-                      >
-                        <Icon.RefreshCw className={`w-3 h-3 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
-                      </button>
-                    )}
-                  </div>
-                </div>
+                // Desktop 2-Tab Mode Switcher
+                e('div', { role: 'group', 'aria-label': 'Switch workspace context', className: 'hidden md:grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-zinc-900 border border-zinc-800/80 min-w-[280px]' },
+                  renderTabButtons(true)
+                ),
 
-                {/* Desktop 2-Tab Mode Switcher (Work vs Personal) */}
-                <div role="group" aria-label="Switch workspace context" className="hidden md:grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-zinc-900 border border-zinc-800/80 min-w-[280px]">
-                  {[
-                    { id: 'Work', icon: Icon.Briefcase, activeStyle: 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-[0_4px_14px_rgba(244,63,94,0.35)]', badgeStyle: 'bg-black/20 text-white' },
-                    { id: 'Personal', icon: Icon.Sparkles, activeStyle: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-[0_4px_14px_rgba(16,185,129,0.35)]', badgeStyle: 'bg-black/20 text-white' },
-                  ].map((tab) => {
-                    const isSelected = filter === tab.id;
-                    const TabIcon = tab.icon;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => handleFilterChange(tab.id)}
-                        className={`min-h-[38px] px-4 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer focus:outline-none ${isSelected ? tab.activeStyle : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'}`}
-                      >
-                        <TabIcon className="w-3.5 h-3.5" />
-                        <span>{tab.id}</span>
-                        <span className={`px-1.5 py-0.2 rounded-full text-[10px] tabular-nums ${isSelected ? tab.badgeStyle : 'bg-zinc-800 text-zinc-400'}`}>
-                          {filterCounts[tab.id]}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Right Header Controls */}
-                <div className="flex items-center gap-3">
-                  <PlayfulSlotMeter activeTasks={visibleActive} category={filter} isLocked={isLocked} isShaking={shakeMeter} />
-                  <button
-                    type="button"
-                    onClick={openAddSheet}
-                    className={`hidden md:inline-flex min-h-[44px] px-5 rounded-2xl active:scale-[0.98] text-white font-extrabold text-xs items-center justify-center gap-2 transition-all cursor-pointer ${
+                // Right Header Controls
+                e('div', { className: 'flex items-center gap-3' },
+                  e(PlayfulSlotMeter, { activeTasks: visibleActive, category: filter, isLocked, isShaking: shakeMeter }),
+                  e('button', {
+                    type: 'button',
+                    onClick: openAddSheet,
+                    className: `hidden md:inline-flex min-h-[44px] px-5 rounded-2xl active:scale-[0.98] text-white font-extrabold text-xs items-center justify-center gap-2 transition-all cursor-pointer ${
                       isWorkTab
                         ? 'bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 hover:from-rose-600 hover:via-orange-600 hover:to-amber-600 shadow-[0_8px_22px_-6px_rgba(244,63,94,0.45)]'
                         : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-[0_8px_22px_-6px_rgba(16,185,129,0.45)]'
-                    }`}
-                  >
-                    <Icon.Plus className="w-4 h-4" />
-                    <span>Add {filter} Task</span>
-                  </button>
-                </div>
-              </div>
+                    }`
+                  },
+                    e(Icon.Plus, { className: 'w-4 h-4' }),
+                    e('span', null, `Add ${filter} Task`)
+                  )
+                )
+              ),
 
-              {/* Mobile 2-Tab Mode Switcher (Work vs Personal) */}
-              <div role="group" aria-label="Switch workspace context" className="grid md:hidden grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-zinc-900 border border-zinc-800/80">
-                {[
-                  { id: 'Work', icon: Icon.Briefcase, activeStyle: 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-[0_4px_14px_rgba(244,63,94,0.35)]', badgeStyle: 'bg-black/20 text-white' },
-                  { id: 'Personal', icon: Icon.Sparkles, activeStyle: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-[0_4px_14px_rgba(16,185,129,0.35)]', badgeStyle: 'bg-black/20 text-white' },
-                ].map((tab) => {
-                  const isSelected = filter === tab.id;
-                  const TabIcon = tab.icon;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => handleFilterChange(tab.id)}
-                      className={`min-h-[40px] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer focus:outline-none ${isSelected ? tab.activeStyle : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'}`}
-                    >
-                      <TabIcon className="w-3.5 h-3.5" />
-                      <span>{tab.id}</span>
-                      <span className={`px-1.5 py-0.2 rounded-full text-[10px] tabular-nums ${isSelected ? tab.badgeStyle : 'bg-zinc-800 text-zinc-400'}`}>
-                        {filterCounts[tab.id]}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </header>
+              // Mobile 2-Tab Mode Switcher
+              e('div', { role: 'group', 'aria-label': 'Switch workspace context', className: 'grid md:hidden grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-zinc-900 border border-zinc-800/80' },
+                renderTabButtons(false)
+              )
+            ),
 
-            {toast && (
-              <div role="status" aria-live="polite" className="pointer-events-none fixed md:absolute top-32 md:top-24 left-1/2 -translate-x-1/2 z-40 w-max max-w-[90%] px-4 py-2 rounded-full bg-zinc-100 text-zinc-950 text-xs font-bold shadow-[0_10px_25px_rgba(0,0,0,0.6)] transition-all">
-                {toast}
-              </div>
-            )}
+            // Toast Banner
+            toast && e('div', {
+              role: 'status',
+              'aria-live': 'polite',
+              className: 'pointer-events-none fixed md:absolute top-32 md:top-24 left-1/2 -translate-x-1/2 z-40 w-max max-w-[90%] px-4 py-2 rounded-full bg-zinc-100 text-zinc-950 text-xs font-bold shadow-[0_10px_25px_rgba(0,0,0,0.6)] transition-all'
+            }, toast),
 
-            {/* Main Content */}
-            <main className="desktop-thin-scroll flex-1 overflow-y-auto px-5 md:px-8 pt-5 md:pt-8 pb-28 md:pb-10 grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-8 items-start">
-              {/* Left Column on Desktop: FOCUS NOW — WORK / PERSONAL (MAX 3) */}
-              <section aria-labelledby="focus-now-heading" className="md:col-span-6 lg:col-span-6 md:sticky md:top-0">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                  <h2 id="focus-now-heading" className="text-[11px] font-extrabold uppercase tracking-[0.09em] text-zinc-400">
-                    Focus Now — {filter} (Max 3)
-                  </h2>
+            // Main Content
+            e('main', { className: 'desktop-thin-scroll flex-1 overflow-y-auto px-5 md:px-8 pt-5 md:pt-8 pb-28 md:pb-10 grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-8 items-start' },
+              // Left Column: FOCUS NOW
+              e('section', { 'aria-labelledby': 'focus-now-heading', className: 'md:col-span-6 lg:col-span-6 md:sticky md:top-0' },
+                e('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-3.5' },
+                  e('h2', { id: 'focus-now-heading', className: 'text-[11px] font-extrabold uppercase tracking-[0.09em] text-zinc-400' }, `Focus Now — ${filter} (Max 3)`),
+                  isLocked && e('span', { className: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold' },
+                    e(Icon.Lock, { className: 'w-3 h-3 text-amber-400' }),
+                    e('span', null, 'Locked 3/3 — Park or Finish 1')
+                  )
+                ),
 
-                  {isLocked && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold">
-                      <Icon.Lock className="w-3 h-3 text-amber-400" />
-                      <span>Locked 3/3 — Park or Finish 1</span>
-                    </span>
-                  )}
-                </div>
-
-                <div className="space-y-3 md:space-y-3.5">
-                  {visibleActive.map((task) => {
+                e('div', { className: 'space-y-3 md:space-y-3.5' },
+                  visibleActive.map((task) => {
                     const isWork = task.category === 'Work';
                     const isPopping = completingId === task.id;
                     const isDragging = dragState?.id === task.id;
                     const isEditing = editingId === task.id;
 
-                    return (
-                      <article
-                        key={task.id}
-                        ref={(el) => registerCardEl(task.id, el)}
-                        data-drag-id={task.id}
-                        data-drag-section="active"
-                        onPointerDown={(e) => handleCardPointerDown(e, task, 'active', false)}
-                        style={isDragging ? { zIndex: 30, touchAction: 'none', willChange: 'transform' } : { touchAction: 'pan-y' }}
-                        className={`no-callout group relative overflow-hidden rounded-3xl border select-none ${
-                          isDragging ? 'ring-2 ring-amber-400/90 shadow-[0_22px_44px_rgba(0,0,0,0.8)]' : 'transition-all duration-200'
-                        } ${
-                          isWork ? 'bg-gradient-to-r from-rose-500/[0.12] via-[#171A23] to-[#171A23] border-rose-500/30 shadow-[0_8px_22px_-8px_rgba(244,63,94,0.28)]' : 'bg-gradient-to-r from-emerald-500/[0.12] via-[#171A23] to-[#171A23] border-emerald-500/30 shadow-[0_8px_22px_-8px_rgba(16,185,129,0.28)]'
-                        } ${isPopping ? 'scale-[0.96] opacity-40' : ''}`}
-                      >
-                        <div className="flex items-center gap-2.5 px-3 md:px-4 py-4 md:py-4.5">
-                          <span
-                            onPointerDown={(e) => handleCardPointerDown(e, task, 'active', true)}
-                            style={{ touchAction: 'none' }}
-                            title="Drag to reorder"
-                            className="p-1.5 -ml-1 text-zinc-500 hover:text-zinc-200 active:text-amber-400 cursor-grab active:cursor-grabbing transition-colors shrink-0"
-                          >
-                            <Icon.GripVertical className="w-4 h-4" />
-                          </span>
+                    return e('article', {
+                      key: task.id,
+                      ref: (el) => registerCardEl(task.id, el),
+                      'data-drag-id': task.id,
+                      'data-drag-section': 'active',
+                      onPointerDown: (ev) => handleCardPointerDown(ev, task, 'active', false),
+                      style: isDragging ? { zIndex: 30, touchAction: 'none', willChange: 'transform' } : { touchAction: 'pan-y' },
+                      className: `no-callout group relative overflow-hidden rounded-3xl border select-none ${
+                        isDragging ? 'ring-2 ring-amber-400/90 shadow-[0_22px_44px_rgba(0,0,0,0.8)]' : 'transition-all duration-200'
+                      } ${
+                        isWork ? 'bg-gradient-to-r from-rose-500/[0.12] via-[#171A23] to-[#171A23] border-rose-500/30 shadow-[0_8px_22px_-8px_rgba(244,63,94,0.28)]' : 'bg-gradient-to-r from-emerald-500/[0.12] via-[#171A23] to-[#171A23] border-emerald-500/30 shadow-[0_8px_22px_-8px_rgba(16,185,129,0.28)]'
+                      } ${isPopping ? 'scale-[0.96] opacity-40' : ''}`
+                    },
+                      e('div', { className: 'flex items-center gap-2.5 px-3 md:px-4 py-4 md:py-4.5' },
+                        e('span', {
+                          onPointerDown: (ev) => handleCardPointerDown(ev, task, 'active', true),
+                          style: { touchAction: 'none' },
+                          title: 'Drag to reorder',
+                          className: 'p-1.5 -ml-1 text-zinc-500 hover:text-zinc-200 active:text-amber-400 cursor-grab active:cursor-grabbing transition-colors shrink-0'
+                        }, e(Icon.GripVertical, { className: 'w-4 h-4' })),
 
-                          <button
-                            type="button"
-                            onClick={() => handleCompleteTask(task.id)}
-                            aria-label={`Complete "${task.title}"`}
-                            className={`w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200 cursor-pointer active:scale-90 focus:outline-none ${
-                              isPopping ? 'bg-emerald-500 border-emerald-500 text-white scale-110' :
-                              isWork ? 'border-rose-400/70 bg-zinc-900/80 text-transparent hover:border-rose-400 hover:bg-rose-500 hover:text-white' :
-                              'border-emerald-400/70 bg-zinc-900/80 text-transparent hover:border-emerald-400 hover:bg-emerald-500 hover:text-white'
-                            }`}
-                          >
-                            <Icon.Check className="w-4 h-4" />
-                          </button>
+                        e('button', {
+                          type: 'button',
+                          onClick: () => handleCompleteTask(task.id),
+                          'aria-label': `Complete "${task.title}"`,
+                          className: `w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200 cursor-pointer active:scale-90 focus:outline-none ${
+                            isPopping ? 'bg-emerald-500 border-emerald-500 text-white scale-110' :
+                            isWork ? 'border-rose-400/70 bg-zinc-900/80 text-transparent hover:border-rose-400 hover:bg-rose-500 hover:text-white' :
+                            'border-emerald-400/70 bg-zinc-900/80 text-transparent hover:border-emerald-400 hover:bg-emerald-500 hover:text-white'
+                          }`
+                        }, e(Icon.Check, { className: 'w-4 h-4' })),
 
-                          <div className="flex-1 min-w-0">
-                            {isEditing ? (
-                              <input
-                                ref={editInputRef}
-                                type="text"
-                                value={editingTitle}
-                                onChange={(e) => setEditingTitle(e.target.value)}
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter') handleSaveEdit(task.id);
-                                  if (e.key === 'Escape') setEditingId(null);
-                                }}
-                                onBlur={() => handleSaveEdit(task.id)}
-                                className="w-full bg-[#0F1117] border border-rose-500/60 rounded-xl px-2.5 py-1 text-sm font-bold text-white focus:outline-none"
-                              />
-                            ) : (
-                              <div className="flex items-center gap-2 group/title">
-                                <h3
-                                  onClick={() => {
+                        e('div', { className: 'flex-1 min-w-0' },
+                          isEditing
+                            ? e('input', {
+                                ref: editInputRef,
+                                type: 'text',
+                                value: editingTitle,
+                                onChange: (ev) => setEditingTitle(ev.target.value),
+                                onKeyDown: (ev) => {
+                                  if (ev.key === 'Enter') handleSaveEdit(task.id);
+                                  if (ev.key === 'Escape') setEditingId(null);
+                                },
+                                onBlur: () => handleSaveEdit(task.id),
+                                className: 'w-full bg-[#0F1117] border border-rose-500/60 rounded-xl px-2.5 py-1 text-sm font-bold text-white focus:outline-none'
+                              })
+                            : e('div', { className: 'flex items-center gap-2 group/title' },
+                                e('h3', {
+                                  onClick: () => {
                                     setEditingId(task.id);
                                     setEditingTitle(task.title);
-                                  }}
-                                  title="Click to edit"
-                                  className="text-[15px] md:text-[16px] font-bold text-zinc-50 leading-snug tracking-[-0.01em] break-words cursor-pointer hover:text-amber-200 transition-colors"
-                                >
-                                  {task.title}
-                                </h3>
-                                <button
-                                  type="button"
-                                  onClick={() => {
+                                  },
+                                  title: 'Click to edit',
+                                  className: 'text-[15px] md:text-[16px] font-bold text-zinc-50 leading-snug tracking-[-0.01em] break-words cursor-pointer hover:text-amber-200 transition-colors'
+                                }, task.title),
+                                e('button', {
+                                  type: 'button',
+                                  onClick: () => {
                                     setEditingId(task.id);
                                     setEditingTitle(task.title);
-                                  }}
-                                  aria-label="Edit task title"
-                                  className="opacity-0 group-hover/title:opacity-100 text-zinc-500 hover:text-zinc-200 transition-opacity"
-                                >
-                                  <Icon.Edit2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            )}
-                          </div>
+                                  },
+                                  'aria-label': 'Edit task title',
+                                  className: 'opacity-0 group-hover/title:opacity-100 text-zinc-500 hover:text-zinc-200 transition-opacity'
+                                }, e(Icon.Edit2, { className: 'w-3.5 h-3.5' }))
+                              )
+                        ),
 
-                          <div className="flex items-center gap-1 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => handleParkTask(task.id)}
-                              aria-label={`Park "${task.title}" to Waiting On`}
-                              title="Park task (Waiting On)"
-                              className="w-8 h-8 rounded-full text-zinc-400 hover:text-amber-300 hover:bg-amber-500/15 flex items-center justify-center transition-colors cursor-pointer"
-                            >
-                              <Icon.Pause className="w-4 h-4" />
-                            </button>
+                        e('div', { className: 'flex items-center gap-1 shrink-0' },
+                          e('button', {
+                            type: 'button',
+                            onClick: () => handleParkTask(task.id),
+                            'aria-label': `Park "${task.title}" to Waiting On`,
+                            title: 'Park task (Waiting On)',
+                            className: 'w-8 h-8 rounded-full text-zinc-400 hover:text-amber-300 hover:bg-amber-500/15 flex items-center justify-center transition-colors cursor-pointer'
+                          }, e(Icon.Pause, { className: 'w-4 h-4' })),
 
-                            <button
-                              type="button"
-                              onClick={() => handleReturnToQueue(task.id)}
-                              aria-label={`Move "${task.title}" back to queue`}
-                              title="Move back to queue"
-                              className="w-8 h-8 rounded-full text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 flex items-center justify-center transition-colors cursor-pointer"
-                            >
-                              <Icon.CornerUpLeft className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                      </article>
+                          e('button', {
+                            type: 'button',
+                            onClick: () => handleReturnToQueue(task.id),
+                            'aria-label': `Move "${task.title}" back to queue`,
+                            title: 'Move back to queue',
+                            className: 'w-8 h-8 rounded-full text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 flex items-center justify-center transition-colors cursor-pointer'
+                          }, e(Icon.CornerUpLeft, { className: 'w-4 h-4' }))
+                        )
+                      )
                     );
-                  })}
+                  }),
 
-                  {Array.from({ length: openSlotsCount }).map((_, idx) => {
+                  Array.from({ length: openSlotsCount }).map((_, idx) => {
                     const slotNumber = activeCount + idx + 1;
-                    return (
-                      <div key={`open-slot-${slotNumber}`} className="rounded-3xl border-2 border-dashed border-zinc-800 bg-zinc-900/40 px-4 md:px-5 py-4 md:py-5 flex items-center gap-3">
-                        <span className={`w-7 h-7 rounded-full border flex items-center justify-center text-xs font-extrabold tabular-nums ${
+                    return e('div', {
+                      key: `open-slot-${slotNumber}`,
+                      className: 'rounded-3xl border-2 border-dashed border-zinc-800 bg-zinc-900/40 px-4 md:px-5 py-4 md:py-5 flex items-center gap-3'
+                    },
+                      e('span', {
+                        className: `w-7 h-7 rounded-full border flex items-center justify-center text-xs font-extrabold tabular-nums ${
                           isWorkTab
                             ? 'bg-rose-500/15 text-rose-300 border-rose-400/25'
                             : 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25'
-                        }`}>
-                          {slotNumber}
-                        </span>
-                        <span className="text-xs font-semibold text-zinc-400">
-                          Open {filter} Focus Spot — Pick one from Up Next
-                        </span>
-                      </div>
+                        }`
+                      }, slotNumber),
+                      e('span', { className: 'text-xs font-semibold text-zinc-400' }, `Open ${filter} Focus Spot — Pick one from Up Next`)
                     );
-                  })}
-                </div>
-              </section>
+                  })
+                )
+              ),
 
-              {/* Right Column on Desktop: UP NEXT QUEUE + WAITING SHELF + COMPLETED */}
-              <div className="md:col-span-6 lg:col-span-6 space-y-6">
-                <section aria-labelledby="up-next-heading">
-                  <div className="flex items-center justify-between mb-3.5">
-                    <h2 id="up-next-heading" className="text-[11px] font-extrabold uppercase tracking-[0.09em] text-zinc-400">
-                      Up Next — {filter} ({visibleQueue.length})
-                    </h2>
-                  </div>
+              // Right Column: UP NEXT + WAITING + COMPLETED
+              e('div', { className: 'md:col-span-6 lg:col-span-6 space-y-6' },
+                e('section', { 'aria-labelledby': 'up-next-heading' },
+                  e('div', { className: 'flex items-center justify-between mb-3.5' },
+                    e('h2', { id: 'up-next-heading', className: 'text-[11px] font-extrabold uppercase tracking-[0.09em] text-zinc-400' }, `Up Next — ${filter} (${visibleQueue.length})`)
+                  ),
 
-                  {visibleQueue.length === 0 ? (
-                    <div className="rounded-3xl bg-[#161922] border border-zinc-800/80 py-8 px-5 text-center">
-                      <Icon.Sparkles className="w-5 h-5 text-amber-400 mx-auto mb-2" />
-                      <p className="text-sm font-bold text-zinc-200">No {filter} tasks queued</p>
-                      <p className="text-xs text-zinc-500 mt-0.5">Tap "+ Add {filter} Task" whenever an idea pops up.</p>
-                    </div>
-                  ) : (
-                    <ul className="space-y-2.5">
-                      {visibleQueue.map((task) => {
-                        const isWork = task.category === 'Work';
-                        const isDragging = dragState?.id === task.id;
-                        const isEditing = editingId === task.id;
+                  visibleQueue.length === 0
+                    ? e('div', { className: 'rounded-3xl bg-[#161922] border border-zinc-800/80 py-8 px-5 text-center' },
+                        e(Icon.Sparkles, { className: 'w-5 h-5 text-amber-400 mx-auto mb-2' }),
+                        e('p', { className: 'text-sm font-bold text-zinc-200' }, `No ${filter} tasks queued`),
+                        e('p', { className: 'text-xs text-zinc-500 mt-0.5' }, `Tap "+ Add ${filter} Task" whenever an idea pops up.`)
+                      )
+                    : e('ul', { className: 'space-y-2.5' },
+                        visibleQueue.map((task) => {
+                          const isWork = task.category === 'Work';
+                          const isDragging = dragState?.id === task.id;
+                          const isEditing = editingId === task.id;
 
-                        return (
-                          <li
-                            key={task.id}
-                            ref={(el) => registerCardEl(task.id, el)}
-                            data-drag-id={task.id}
-                            data-drag-section="backlog"
-                            onPointerDown={(e) => handleCardPointerDown(e, task, 'backlog', false)}
-                            style={isDragging ? { zIndex: 30, touchAction: 'none', willChange: 'transform' } : { touchAction: 'pan-y' }}
-                            className={`no-callout group relative bg-[#161922] rounded-2xl border px-2.5 md:px-3.5 py-3 md:py-3.5 flex items-center gap-2.5 select-none ${
+                          return e('li', {
+                            key: task.id,
+                            ref: (el) => registerCardEl(task.id, el),
+                            'data-drag-id': task.id,
+                            'data-drag-section': 'backlog',
+                            onPointerDown: (ev) => handleCardPointerDown(ev, task, 'backlog', false),
+                            style: isDragging ? { zIndex: 30, touchAction: 'none', willChange: 'transform' } : { touchAction: 'pan-y' },
+                            className: `no-callout group relative bg-[#161922] rounded-2xl border px-2.5 md:px-3.5 py-3 md:py-3.5 flex items-center gap-2.5 select-none ${
                               isDragging ? 'border-amber-400/90 ring-2 ring-amber-400/60 shadow-[0_20px_40px_rgba(0,0,0,0.8)]' : 'border-zinc-800/90 shadow-[0_2px_8px_rgba(0,0,0,0.25)] hover:border-zinc-700 transition-all'
-                            }`}
-                          >
-                            <span
-                              onPointerDown={(e) => handleCardPointerDown(e, task, 'backlog', true)}
-                              style={{ touchAction: 'none' }}
-                              title="Drag to reorder"
-                              className="p-1.5 -ml-0.5 text-zinc-500 hover:text-zinc-200 active:text-amber-400 cursor-grab active:cursor-grabbing transition-colors shrink-0"
-                            >
-                              <Icon.GripVertical className="w-4 h-4" />
-                            </span>
+                            }`
+                          },
+                            e('span', {
+                              onPointerDown: (ev) => handleCardPointerDown(ev, task, 'backlog', true),
+                              style: { touchAction: 'none' },
+                              title: 'Drag to reorder',
+                              className: 'p-1.5 -ml-0.5 text-zinc-500 hover:text-zinc-200 active:text-amber-400 cursor-grab active:cursor-grabbing transition-colors shrink-0'
+                            }, e(Icon.GripVertical, { className: 'w-4 h-4' })),
 
-                            <div className="flex-1 min-w-0">
-                              {isEditing ? (
-                                <input
-                                  ref={editInputRef}
-                                  type="text"
-                                  value={editingTitle}
-                                  onChange={(e) => setEditingTitle(e.target.value)}
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter') handleSaveEdit(task.id);
-                                    if (e.key === 'Escape') setEditingId(null);
-                                  }}
-                                  onBlur={() => handleSaveEdit(task.id)}
-                                  className="w-full bg-[#0F1117] border border-rose-500/60 rounded-xl px-2 py-0.5 text-xs font-bold text-white focus:outline-none"
-                                />
-                              ) : (
-                                <div className="flex items-center gap-2 group/title">
-                                  <p
-                                    onClick={() => {
-                                      setEditingId(task.id);
-                                      setEditingTitle(task.title);
-                                    }}
-                                    title="Click to edit"
-                                    className="text-[14px] font-bold text-zinc-100 leading-snug tracking-[-0.01em] break-words cursor-pointer hover:text-amber-200 transition-colors"
-                                  >
-                                    {task.title}
-                                  </p>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setEditingId(task.id);
-                                      setEditingTitle(task.title);
-                                    }}
-                                    className="opacity-0 group-hover/title:opacity-100 text-zinc-500 hover:text-zinc-200 transition-opacity"
-                                  >
-                                    <Icon.Edit2 className="w-3 h-3" />
-                                  </button>
-                                </div>
-                              )}
-                            </div>
+                            e('div', { className: 'flex-1 min-w-0' },
+                              isEditing
+                                ? e('input', {
+                                    ref: editInputRef,
+                                    type: 'text',
+                                    value: editingTitle,
+                                    onChange: (ev) => setEditingTitle(ev.target.value),
+                                    onKeyDown: (ev) => {
+                                      if (ev.key === 'Enter') handleSaveEdit(task.id);
+                                      if (ev.key === 'Escape') setEditingId(null);
+                                    },
+                                    onBlur: () => handleSaveEdit(task.id),
+                                    className: 'w-full bg-[#0F1117] border border-rose-500/60 rounded-xl px-2 py-0.5 text-xs font-bold text-white focus:outline-none'
+                                  })
+                                : e('div', { className: 'flex items-center gap-2 group/title' },
+                                    e('p', {
+                                      onClick: () => {
+                                        setEditingId(task.id);
+                                        setEditingTitle(task.title);
+                                      },
+                                      title: 'Click to edit',
+                                      className: 'text-[14px] font-bold text-zinc-100 leading-snug tracking-[-0.01em] break-words cursor-pointer hover:text-amber-200 transition-colors'
+                                    }, task.title),
+                                    e('button', {
+                                      type: 'button',
+                                      onClick: () => {
+                                        setEditingId(task.id);
+                                        setEditingTitle(task.title);
+                                      },
+                                      className: 'opacity-0 group-hover/title:opacity-100 text-zinc-500 hover:text-zinc-200 transition-opacity'
+                                    }, e(Icon.Edit2, { className: 'w-3 h-3' }))
+                                  )
+                            ),
 
-                            <div className="flex items-center gap-1 shrink-0">
-                              {isLocked ? (
-                                <button
-                                  type="button"
-                                  onClick={() => triggerLockedFeedback(filter)}
-                                  aria-disabled="true"
-                                  className="min-h-[34px] px-2.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-500 text-xs font-bold inline-flex items-center gap-1 cursor-not-allowed hover:bg-amber-500/15 hover:text-amber-300 hover:border-amber-400/30 transition-colors"
-                                >
-                                  <Icon.Lock className="w-3 h-3" />
-                                  <span>Locked</span>
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => handlePromoteToFocus(task.id)}
-                                  className={`min-h-[34px] px-3 rounded-full text-white text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition-all cursor-pointer ${
-                                    isWork ? 'bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 shadow-[0_4px_12px_rgba(244,63,94,0.3)]' : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-[0_4px_12px_rgba(16,185,129,0.3)]'
-                                  }`}
-                                >
-                                  <span>Focus</span>
-                                  <Icon.ArrowRight className="w-3.5 h-3.5" />
-                                </button>
-                              )}
+                            e('div', { className: 'flex items-center gap-1 shrink-0' },
+                              isLocked
+                                ? e('button', {
+                                    type: 'button',
+                                    onClick: () => triggerLockedFeedback(filter),
+                                    'aria-disabled': 'true',
+                                    className: 'min-h-[34px] px-2.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-500 text-xs font-bold inline-flex items-center gap-1 cursor-not-allowed hover:bg-amber-500/15 hover:text-amber-300 hover:border-amber-400/30 transition-colors'
+                                  },
+                                    e(Icon.Lock, { className: 'w-3 h-3' }),
+                                    e('span', null, 'Locked')
+                                  )
+                                : e('button', {
+                                    type: 'button',
+                                    onClick: () => handlePromoteToFocus(task.id),
+                                    className: `min-h-[34px] px-3 rounded-full text-white text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition-all cursor-pointer ${
+                                      isWork ? 'bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 shadow-[0_4px_12px_rgba(244,63,94,0.3)]' : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-[0_4px_12px_rgba(16,185,129,0.3)]'
+                                    }`
+                                  },
+                                    e('span', null, 'Focus'),
+                                    e(Icon.ArrowRight, { className: 'w-3.5 h-3.5' })
+                                  ),
 
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteTask(task.id)}
-                                aria-label={`Delete "${task.title}"`}
-                                className="w-7 h-7 rounded-full text-zinc-600 hover:text-rose-400 hover:bg-rose-500/15 flex items-center justify-center transition-colors cursor-pointer"
-                              >
-                                <Icon.X className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </section>
+                              e('button', {
+                                type: 'button',
+                                onClick: () => handleDeleteTask(task.id),
+                                'aria-label': `Delete "${task.title}"`,
+                                className: 'w-7 h-7 rounded-full text-zinc-600 hover:text-rose-400 hover:bg-rose-500/15 flex items-center justify-center transition-colors cursor-pointer'
+                              }, e(Icon.X, { className: 'w-3.5 h-3.5' }))
+                            )
+                          );
+                        })
+                      )
+                ),
 
-                {/* Waiting On / Parked Shelf */}
-                {visibleWaiting.length > 0 && (
-                  <section aria-label="Waiting On / Parked tasks">
-                    <button
-                      type="button"
-                      aria-expanded={isWaitingOpen}
-                      onClick={() => setIsWaitingOpen((prev) => !prev)}
-                      className="min-h-[38px] w-full inline-flex items-center justify-between px-4 py-2 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-xs font-bold text-amber-200 hover:bg-amber-500/15 transition-all cursor-pointer"
-                    >
-                      <span className="inline-flex items-center gap-2">
-                        <Icon.Pause className="w-3.5 h-3.5" />
-                        <span>Waiting On / Parked — {filter} ({visibleWaiting.length})</span>
-                      </span>
-                      {isWaitingOpen ? <Icon.ChevronUp className="w-3.5 h-3.5" /> : <Icon.ChevronDown className="w-3.5 h-3.5" />}
-                    </button>
+                // Waiting On / Parked Shelf
+                visibleWaiting.length > 0 && e('section', { 'aria-label': 'Waiting On / Parked tasks' },
+                  e('button', {
+                    type: 'button',
+                    'aria-expanded': isWaitingOpen,
+                    onClick: () => setIsWaitingOpen((prev) => !prev),
+                    className: 'min-h-[38px] w-full inline-flex items-center justify-between px-4 py-2 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-xs font-bold text-amber-200 hover:bg-amber-500/15 transition-all cursor-pointer'
+                  },
+                    e('span', { className: 'inline-flex items-center gap-2' },
+                      e(Icon.Pause, { className: 'w-3.5 h-3.5' }),
+                      e('span', null, `Waiting On / Parked — ${filter} (${visibleWaiting.length})`)
+                    ),
+                    isWaitingOpen ? e(Icon.ChevronUp, { className: 'w-3.5 h-3.5' }) : e(Icon.ChevronDown, { className: 'w-3.5 h-3.5' })
+                  ),
 
-                    {isWaitingOpen && (
-                      <div className="mt-2 bg-[#161922] rounded-2xl border border-zinc-800 p-3 space-y-2">
-                        {visibleWaiting.map((task) => (
-                          <div key={task.id} className="bg-zinc-900/80 rounded-xl p-3 flex items-center justify-between gap-2 border border-zinc-800">
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs font-bold text-zinc-200 truncate">{task.title}</p>
-                            </div>
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => handleUnparkTask(task.id)}
-                                title="Unpark back to Focus Now"
-                                className="min-h-[30px] px-2.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                              >
-                                <Icon.Play className="w-3 h-3" />
-                                <span>Unpark</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteTask(task.id)}
-                                className="w-7 h-7 rounded-full text-zinc-500 hover:text-rose-400 flex items-center justify-center cursor-pointer"
-                              >
-                                <Icon.X className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </section>
-                )}
+                  isWaitingOpen && e('div', { className: 'mt-2 bg-[#161922] rounded-2xl border border-zinc-800 p-3 space-y-2' },
+                    visibleWaiting.map((task) =>
+                      e('div', { key: task.id, className: 'bg-zinc-900/80 rounded-xl p-3 flex items-center justify-between gap-2 border border-zinc-800' },
+                        e('div', { className: 'min-w-0 flex-1' },
+                          e('p', { className: 'text-xs font-bold text-zinc-200 truncate' }, task.title)
+                        ),
+                        e('div', { className: 'flex items-center gap-1 shrink-0' },
+                          e('button', {
+                            type: 'button',
+                            onClick: () => handleUnparkTask(task.id),
+                            title: 'Unpark back to Focus Now',
+                            className: 'min-h-[30px] px-2.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer'
+                          },
+                            e(Icon.Play, { className: 'w-3 h-3' }),
+                            e('span', null, 'Unpark')
+                          ),
+                          e('button', {
+                            type: 'button',
+                            onClick: () => handleDeleteTask(task.id),
+                            className: 'w-7 h-7 rounded-full text-zinc-500 hover:text-rose-400 flex items-center justify-center cursor-pointer'
+                          }, e(Icon.X, { className: 'w-3.5 h-3.5' }))
+                        )
+                      )
+                    )
+                  )
+                ),
 
-                {/* Completed Drawer */}
-                <section aria-label="Completed tasks" className="pt-1 flex flex-col items-center md:items-stretch">
-                  <button
-                    type="button"
-                    aria-expanded={isCompletedOpen}
-                    onClick={() => setIsCompletedOpen((prev) => !prev)}
-                    className="min-h-[38px] inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-[#161922] border border-zinc-800 hover:border-zinc-700 text-xs font-bold text-zinc-400 hover:text-zinc-200 transition-all cursor-pointer"
-                  >
-                    <span>Completed {filter} ({visibleCompleted.length})</span>
-                    {isCompletedOpen ? <Icon.ChevronUp className="w-3.5 h-3.5 text-zinc-500" /> : <Icon.ChevronDown className="w-3.5 h-3.5 text-zinc-500" />}
-                  </button>
+                // Completed Drawer
+                e('section', { 'aria-label': 'Completed tasks', className: 'pt-1 flex flex-col items-center md:items-stretch' },
+                  e('button', {
+                    type: 'button',
+                    'aria-expanded': isCompletedOpen,
+                    onClick: () => setIsCompletedOpen((prev) => !prev),
+                    className: 'min-h-[38px] inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-[#161922] border border-zinc-800 hover:border-zinc-700 text-xs font-bold text-zinc-400 hover:text-zinc-200 transition-all cursor-pointer'
+                  },
+                    e('span', null, `Completed ${filter} (${visibleCompleted.length})`),
+                    isCompletedOpen ? e(Icon.ChevronUp, { className: 'w-3.5 h-3.5 text-zinc-500' }) : e(Icon.ChevronDown, { className: 'w-3.5 h-3.5 text-zinc-500' })
+                  ),
 
-                  {isCompletedOpen && (
-                    <div className="w-full mt-3 bg-[#161922] rounded-3xl border border-zinc-800/90 p-4 space-y-3">
-                      {visibleCompleted.length === 0 ? (
-                        <p className="text-xs text-zinc-500 text-center py-2">No completed {filter} tasks yet.</p>
-                      ) : (
-                        <ul className="divide-y divide-zinc-800/80">
-                          {visibleCompleted.map((task) => (
-                            <li key={task.id} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5">
-                              <div className="min-w-0 flex-1">
-                                <p className="text-xs font-semibold text-zinc-500 line-through truncate">{task.title}</p>
-                              </div>
+                  isCompletedOpen && e('div', { className: 'w-full mt-3 bg-[#161922] rounded-3xl border border-zinc-800/90 p-4 space-y-3' },
+                    visibleCompleted.length === 0
+                      ? e('p', { className: 'text-xs text-zinc-500 text-center py-2' }, `No completed ${filter} tasks yet.`)
+                      : e('ul', { className: 'divide-y divide-zinc-800/80' },
+                          visibleCompleted.map((task) =>
+                            e('li', { key: task.id, className: 'py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5' },
+                              e('div', { className: 'min-w-0 flex-1' },
+                                e('p', { className: 'text-xs font-semibold text-zinc-500 line-through truncate' }, task.title)
+                              ),
+                              e('button', {
+                                type: 'button',
+                                onClick: () => handleRestoreTask(task.id),
+                                className: 'min-h-[32px] px-2.5 rounded-full text-[11px] font-bold text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer'
+                              },
+                                e(Icon.RotateCcw, { className: 'w-3 h-3' }),
+                                e('span', null, 'Restore')
+                              )
+                            )
+                          )
+                        ),
 
-                              <button
-                                type="button"
-                                onClick={() => handleRestoreTask(task.id)}
-                                className="min-h-[32px] px-2.5 rounded-full text-[11px] font-bold text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
-                              >
-                                <Icon.RotateCcw className="w-3 h-3" />
-                                <span>Restore</span>
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                    e('div', { className: 'pt-2 border-t border-zinc-800/80 flex justify-center' },
+                      e('button', {
+                        type: 'button',
+                        onClick: handleResetDemoData,
+                        className: 'text-[11px] font-bold text-zinc-500 hover:text-rose-400 underline underline-offset-2 py-1 px-2 cursor-pointer transition-colors'
+                      }, 'Reset Demo Data')
+                    )
+                  )
+                )
+              )
+            ),
 
-                      <div className="pt-2 border-t border-zinc-800/80 flex justify-center">
-                        <button
-                          type="button"
-                          onClick={handleResetDemoData}
-                          className="text-[11px] font-bold text-zinc-500 hover:text-rose-400 underline underline-offset-2 py-1 px-2 cursor-pointer transition-colors"
-                        >
-                          Reset Demo Data
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </section>
-              </div>
-            </main>
-
-            {/* Mobile-Only Bottom Action Dock */}
-            <div className="md:hidden fixed bottom-0 inset-x-0 z-20 max-w-[420px] mx-auto px-5 py-4 bg-[#0F1117]/85 backdrop-blur-xl border-t border-zinc-800/80">
-              <button
-                type="button"
-                onClick={openAddSheet}
-                className={`w-full min-h-[52px] rounded-full active:scale-[0.99] text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            // Mobile-Only Bottom Action Dock
+            e('div', { className: 'md:hidden fixed bottom-0 inset-x-0 z-20 max-w-[420px] mx-auto px-5 py-4 bg-[#0F1117]/85 backdrop-blur-xl border-t border-zinc-800/80' },
+              e('button', {
+                type: 'button',
+                onClick: openAddSheet,
+                className: `w-full min-h-[52px] rounded-full active:scale-[0.99] text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
                   isWorkTab
                     ? 'bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 hover:from-rose-600 hover:via-orange-600 hover:to-amber-600 shadow-[0_10px_28px_-6px_rgba(244,63,94,0.45)]'
                     : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-[0_10px_28px_-6px_rgba(16,185,129,0.45)]'
-                }`}
-              >
-                <Icon.Plus className="w-5 h-5" />
-                <span>Add {filter} Task</span>
-              </button>
-            </div>
+                }`
+              },
+                e(Icon.Plus, { className: 'w-5 h-5' }),
+                e('span', null, `Add ${filter} Task`)
+              )
+            ),
 
-            {/* New Task Modal */}
-            {isSheetOpen && (
-              <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 backdrop-blur-[3px] md:p-4 transition-opacity" onClick={() => setIsSheetOpen(false)}>
-                <div role="dialog" aria-modal="true" aria-labelledby="new-task-sheet-title" onClick={(e) => e.stopPropagation()} className="w-full max-w-[420px] md:max-w-md bg-[#161922] rounded-t-[32px] md:rounded-[28px] border-t md:border border-zinc-800 px-6 pt-3 md:pt-6 pb-7 shadow-2xl space-y-4">
-                  <div className="flex md:hidden justify-center" aria-hidden="true"><div className="w-10 h-1.5 rounded-full bg-zinc-700" /></div>
+            // New Task Modal
+            isSheetOpen && e('div', {
+              className: 'fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 backdrop-blur-[3px] md:p-4 transition-opacity',
+              onClick: () => setIsSheetOpen(false)
+            },
+              e('div', {
+                role: 'dialog',
+                'aria-modal': 'true',
+                'aria-labelledby': 'new-task-sheet-title',
+                onClick: (ev) => ev.stopPropagation(),
+                className: 'w-full max-w-[420px] md:max-w-md bg-[#161922] rounded-t-[32px] md:rounded-[28px] border-t md:border border-zinc-800 px-6 pt-3 md:pt-6 pb-7 shadow-2xl space-y-4'
+              },
+                e('div', { className: 'flex md:hidden justify-center', 'aria-hidden': 'true' },
+                  e('div', { className: 'w-10 h-1.5 rounded-full bg-zinc-700' })
+                ),
 
-                  <div className="flex items-center justify-between">
-                    <h2 id="new-task-sheet-title" className="text-lg font-extrabold tracking-tight text-white">New {newCategory} Task</h2>
-                    <button type="button" onClick={() => setIsSheetOpen(false)} aria-label="Close modal" className="w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
-                      <Icon.X className="w-4 h-4" />
-                    </button>
-                  </div>
+                e('div', { className: 'flex items-center justify-between' },
+                  e('h2', { id: 'new-task-sheet-title', className: 'text-lg font-extrabold tracking-tight text-white' }, `New ${newCategory} Task`),
+                  e('button', {
+                    type: 'button',
+                    onClick: () => setIsSheetOpen(false),
+                    'aria-label': 'Close modal',
+                    className: 'w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer'
+                  }, e(Icon.X, { className: 'w-4 h-4' }))
+                ),
 
-                  <form onSubmit={(e) => handleAddTask(e, 'backlog')} className="space-y-4">
-                    <div>
-                      <label htmlFor="triad-task-title" className="sr-only">Task title</label>
-                      <input
-                        id="triad-task-title"
-                        ref={titleInputRef}
-                        type="text"
-                        value={newTitle}
-                        onChange={(e) => setNewTitle(e.target.value)}
-                        placeholder={`What ${newCategory.toLowerCase()} task do you want to tackle?`}
-                        className="w-full min-h-[50px] px-4 rounded-2xl bg-[#0F1117] border border-zinc-800 text-sm font-bold text-white placeholder:text-zinc-500 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 transition-all"
-                      />
-                    </div>
+                e('form', { onSubmit: (ev) => handleAddTask(ev, 'backlog'), className: 'space-y-4' },
+                  e('div', null,
+                    e('label', { htmlFor: 'triad-task-title', className: 'sr-only' }, 'Task title'),
+                    e('input', {
+                      id: 'triad-task-title',
+                      ref: titleInputRef,
+                      type: 'text',
+                      value: newTitle,
+                      onChange: (ev) => setNewTitle(ev.target.value),
+                      placeholder: `What ${newCategory.toLowerCase()} task do you want to tackle?`,
+                      className: 'w-full min-h-[50px] px-4 rounded-2xl bg-[#0F1117] border border-zinc-800 text-sm font-bold text-white placeholder:text-zinc-500 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 transition-all'
+                    })
+                  ),
 
-                    <div role="group" aria-label="Select task context" className="grid grid-cols-2 gap-3">
-                      <button
-                        type="button"
-                        aria-pressed={newCategory === 'Work'}
-                        onClick={() => setNewCategory('Work')}
-                        className={`min-h-[48px] px-4 rounded-2xl border text-xs font-extrabold inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                          newCategory === 'Work' ? 'bg-gradient-to-r from-rose-500 to-orange-500 border-transparent text-white shadow-[0_6px_16px_rgba(244,63,94,0.3)]' : 'bg-[#0F1117] border-zinc-800 text-zinc-300 hover:border-zinc-700'
-                        }`}
-                      >
-                        <Icon.Briefcase className="w-4 h-4" />
-                        <span>Work ({workActive.length}/3)</span>
-                      </button>
+                  e('div', { role: 'group', 'aria-label': 'Select task context', className: 'grid grid-cols-2 gap-3' },
+                    e('button', {
+                      type: 'button',
+                      'aria-pressed': newCategory === 'Work',
+                      onClick: () => setNewCategory('Work'),
+                      className: `min-h-[48px] px-4 rounded-2xl border text-xs font-extrabold inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                        newCategory === 'Work' ? 'bg-gradient-to-r from-rose-500 to-orange-500 border-transparent text-white shadow-[0_6px_16px_rgba(244,63,94,0.3)]' : 'bg-[#0F1117] border-zinc-800 text-zinc-300 hover:border-zinc-700'
+                      }`
+                    },
+                      e(Icon.Briefcase, { className: 'w-4 h-4' }),
+                      e('span', null, `Work (${workActive.length}/3)`)
+                    ),
 
-                      <button
-                        type="button"
-                        aria-pressed={newCategory === 'Personal'}
-                        onClick={() => setNewCategory('Personal')}
-                        className={`min-h-[48px] px-4 rounded-2xl border text-xs font-extrabold inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                          newCategory === 'Personal' ? 'bg-gradient-to-r from-emerald-500 to-teal-500 border-transparent text-white shadow-[0_6px_16px_rgba(16,185,129,0.3)]' : 'bg-[#0F1117] border-zinc-800 text-zinc-300 hover:border-zinc-700'
-                        }`}
-                      >
-                        <Icon.Sparkles className="w-4 h-4" />
-                        <span>Personal ({personalActive.length}/3)</span>
-                      </button>
-                    </div>
+                    e('button', {
+                      type: 'button',
+                      'aria-pressed': newCategory === 'Personal',
+                      onClick: () => setNewCategory('Personal'),
+                      className: `min-h-[48px] px-4 rounded-2xl border text-xs font-extrabold inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                        newCategory === 'Personal' ? 'bg-gradient-to-r from-emerald-500 to-teal-500 border-transparent text-white shadow-[0_6px_16px_rgba(16,185,129,0.3)]' : 'bg-[#0F1117] border-zinc-800 text-zinc-300 hover:border-zinc-700'
+                      }`
+                    },
+                      e(Icon.Sparkles, { className: 'w-4 h-4' }),
+                      e('span', null, `Personal (${personalActive.length}/3)`)
+                    )
+                  ),
 
-                    <div className="grid grid-cols-2 gap-2.5 pt-1">
-                      <button type="submit" className="min-h-[48px] rounded-full bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-extrabold transition-colors cursor-pointer">
-                        Add to Queue
-                      </button>
+                  e('div', { className: 'grid grid-cols-2 gap-2.5 pt-1' },
+                    e('button', {
+                      type: 'submit',
+                      className: 'min-h-[48px] rounded-full bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-extrabold transition-colors cursor-pointer'
+                    }, 'Add to Queue'),
 
-                      <button
-                        type="button"
-                        disabled={isModalCategoryLocked}
-                        onClick={() => handleAddTask(null, 'active')}
-                        className={`min-h-[48px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-all ${
-                          isModalCategoryLocked ? 'bg-zinc-800/80 text-zinc-500 cursor-not-allowed' : 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 cursor-pointer'
-                        }`}
-                      >
-                        {isModalCategoryLocked ? (
-                          <>
-                            <Icon.Lock className="w-3.5 h-3.5" />
-                            <span>{newCategory} Full (3/3)</span>
-                          </>
-                        ) : (
-                          <span>Focus Now</span>
-                        )}
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            )}
+                    e('button', {
+                      type: 'button',
+                      disabled: isModalCategoryLocked,
+                      onClick: () => handleAddTask(null, 'active'),
+                      className: `min-h-[48px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-all ${
+                        isModalCategoryLocked ? 'bg-zinc-800/80 text-zinc-500 cursor-not-allowed' : 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 cursor-pointer'
+                      }`
+                    },
+                      isModalCategoryLocked
+                        ? [e(Icon.Lock, { key: 'lock', className: 'w-3.5 h-3.5' }), e('span', { key: 'txt' }, `${newCategory} Full (3/3)`)]
+                        : e('span', null, 'Focus Now')
+                    )
+                  )
+                )
+              )
+            ),
 
-            {/* GitHub Cloud Sync Modal */}
-            {isSyncModalOpen && (
-              <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 backdrop-blur-[3px] md:p-4 transition-opacity" onClick={() => setIsSyncModalOpen(false)}>
-                <div role="dialog" aria-modal="true" aria-labelledby="sync-sheet-title" onClick={(e) => e.stopPropagation()} className="w-full max-w-[420px] md:max-w-md bg-[#161922] rounded-t-[32px] md:rounded-[28px] border-t md:border border-zinc-800 px-6 pt-3 md:pt-6 pb-7 shadow-2xl space-y-4">
-                  <div className="flex md:hidden justify-center" aria-hidden="true"><div className="w-10 h-1.5 rounded-full bg-zinc-700" /></div>
+            // GitHub Cloud Sync Modal
+            isSyncModalOpen && e('div', {
+              className: 'fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 backdrop-blur-[3px] md:p-4 transition-opacity',
+              onClick: () => setIsSyncModalOpen(false)
+            },
+              e('div', {
+                role: 'dialog',
+                'aria-modal': 'true',
+                'aria-labelledby': 'sync-sheet-title',
+                onClick: (ev) => ev.stopPropagation(),
+                className: 'w-full max-w-[420px] md:max-w-md bg-[#161922] rounded-t-[32px] md:rounded-[28px] border-t md:border border-zinc-800 px-6 pt-3 md:pt-6 pb-7 shadow-2xl space-y-4'
+              },
+                e('div', { className: 'flex md:hidden justify-center', 'aria-hidden': 'true' },
+                  e('div', { className: 'w-10 h-1.5 rounded-full bg-zinc-700' })
+                ),
 
-                  <div className="flex items-center justify-between">
-                    <h2 id="sync-sheet-title" className="text-lg font-extrabold tracking-tight text-white">GitHub Cloud Sync</h2>
-                    <button type="button" onClick={() => setIsSyncModalOpen(false)} aria-label="Close modal" className="w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
-                      <Icon.X className="w-4 h-4" />
-                    </button>
-                  </div>
+                e('div', { className: 'flex items-center justify-between' },
+                  e('h2', { id: 'sync-sheet-title', className: 'text-lg font-extrabold tracking-tight text-white' }, 'GitHub Cloud Sync'),
+                  e('button', {
+                    type: 'button',
+                    onClick: () => setIsSyncModalOpen(false),
+                    'aria-label': 'Close modal',
+                    className: 'w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer'
+                  }, e(Icon.X, { className: 'w-4 h-4' }))
+                ),
 
-                  <p className="text-xs text-zinc-400 leading-relaxed">
-                    Sync tasks across your computer and phone using a private GitHub Gist. Offline edits are saved locally and automatically merged when you reconnect.
-                  </p>
+                e('p', { className: 'text-xs text-zinc-400 leading-relaxed' },
+                  'Sync tasks across your computer and phone using a private GitHub Gist. Offline edits are saved locally and automatically merged when you reconnect.'
+                ),
 
-                  <form onSubmit={handleSaveSyncSettings} className="space-y-3">
-                    <div>
-                      <label className="block text-[11px] font-bold text-zinc-400 mb-1">GitHub Personal Access Token (gist scope)</label>
-                      <input
-                        type="password"
-                        value={tokenInput}
-                        onChange={(e) => setTokenInput(e.target.value)}
-                        placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
-                        className="w-full min-h-[44px] px-3.5 rounded-2xl bg-[#0F1117] border border-zinc-800 text-xs font-semibold text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
+                e('form', { onSubmit: handleSaveSyncSettings, className: 'space-y-3' },
+                  e('div', null,
+                    e('label', { className: 'block text-[11px] font-bold text-zinc-400 mb-1' }, 'GitHub Personal Access Token (gist scope)'),
+                    e('input', {
+                      type: 'password',
+                      value: tokenInput,
+                      onChange: (ev) => setTokenInput(ev.target.value),
+                      placeholder: 'ghp_xxxxxxxxxxxxxxxxxxxx',
+                      className: 'w-full min-h-[44px] px-3.5 rounded-2xl bg-[#0F1117] border border-zinc-800 text-xs font-semibold text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500'
+                    })
+                  ),
 
-                    <div>
-                      <label className="block text-[11px] font-bold text-zinc-400 mb-1">Private Gist ID</label>
-                      <input
-                        type="text"
-                        value={gistIdInput}
-                        onChange={(e) => setGistIdInput(e.target.value)}
-                        placeholder="e.g. a1b2c3d4e5f6g7h8i9j0"
-                        className="w-full min-h-[44px] px-3.5 rounded-2xl bg-[#0F1117] border border-zinc-800 text-xs font-semibold text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
+                  e('div', null,
+                    e('label', { className: 'block text-[11px] font-bold text-zinc-400 mb-1' }, 'Private Gist ID'),
+                    e('input', {
+                      type: 'text',
+                      value: gistIdInput,
+                      onChange: (ev) => setGistIdInput(ev.target.value),
+                      placeholder: 'e.g. a1b2c3d4e5f6g7h8i9j0',
+                      className: 'w-full min-h-[44px] px-3.5 rounded-2xl bg-[#0F1117] border border-zinc-800 text-xs font-semibold text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500'
+                    })
+                  ),
 
-                    <div className="pt-1 flex gap-2">
-                      <button type="submit" className="flex-1 min-h-[46px] rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-extrabold cursor-pointer">
-                        Save & Sync Now
-                      </button>
-                      {isConfigured && (
-                        <button type="button" onClick={() => pushToGist(tasks, deletedIds, syncConfig)} className="px-4 min-h-[46px] rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold cursor-pointer">
-                          Push Local
-                        </button>
-                      )}
-                    </div>
-                  </form>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      );
-    }
+                  e('div', { className: 'pt-1 flex gap-2' },
+                    e('button', {
+                      type: 'submit',
+                      className: 'flex-1 min-h-[46px] rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-extrabold cursor-pointer'
+                    }, 'Save & Sync Now'),
+                    isConfigured && e('button', {
+                      type: 'button',
+                      onClick: () => pushToGist(tasks, deletedIds, syncConfig),
+                      className: 'px-4 min-h-[46px] rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold cursor-pointer'
+                    }, 'Push Local')
+                  )
+                )
+              )
+            )
+          )
+        );
+      }
 
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(e(App));
+    })();
   </script>
 </body>
 </html>
