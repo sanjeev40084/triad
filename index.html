@@ -42,45 +42,18 @@
       user-select: none;
     }
 
-    /* Ultra-thin (4px) desktop scrollbar on window & containers, hidden until hovered/scrolled */
+    /* Completely hide native browser scrollbars on desktop while preserving wheel/trackpad scroll */
     @media (min-width: 768px) {
       html, body, .desktop-thin-scroll {
-        scrollbar-width: thin;
-        scrollbar-color: transparent transparent;
-      }
-      html:hover, body:hover, .desktop-thin-scroll:hover,
-      html.is-scrolling, body.is-scrolling, .desktop-thin-scroll.is-scrolling {
-        scrollbar-color: rgba(161, 161, 170, 0.28) transparent;
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
       }
       html::-webkit-scrollbar,
       body::-webkit-scrollbar,
       .desktop-thin-scroll::-webkit-scrollbar {
-        width: 4px;
-        height: 4px;
-      }
-      html::-webkit-scrollbar-track,
-      body::-webkit-scrollbar-track,
-      .desktop-thin-scroll::-webkit-scrollbar-track {
-        background: transparent;
-      }
-      html::-webkit-scrollbar-thumb,
-      body::-webkit-scrollbar-thumb,
-      .desktop-thin-scroll::-webkit-scrollbar-thumb {
-        background-color: transparent;
-        border-radius: 9999px;
-      }
-      html:hover::-webkit-scrollbar-thumb,
-      body:hover::-webkit-scrollbar-thumb,
-      html.is-scrolling::-webkit-scrollbar-thumb,
-      body.is-scrolling::-webkit-scrollbar-thumb,
-      .desktop-thin-scroll:hover::-webkit-scrollbar-thumb,
-      .desktop-thin-scroll.is-scrolling::-webkit-scrollbar-thumb {
-        background-color: rgba(161, 161, 170, 0.28);
-      }
-      html::-webkit-scrollbar-thumb:hover,
-      body::-webkit-scrollbar-thumb:hover,
-      .desktop-thin-scroll::-webkit-scrollbar-thumb:hover {
-        background-color: rgba(161, 161, 170, 0.55);
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
       }
     }
   </style>
@@ -116,16 +89,6 @@
       document
         .getElementById('pwa-manifest')
         .setAttribute('href', URL.createObjectURL(blob));
-
-      // Show thin desktop scrollbar briefly while actively scrolling with wheel/trackpad
-      let scrollHideTimer = null;
-      window.addEventListener('scroll', () => {
-        document.documentElement.classList.add('is-scrolling');
-        clearTimeout(scrollHideTimer);
-        scrollHideTimer = setTimeout(() => {
-          document.documentElement.classList.remove('is-scrolling');
-        }, 900);
-      }, { passive: true });
 
       // Pre-cache external CDN scripts in CacheStorage for instant offline reload
       if ('caches' in window) {
@@ -361,6 +324,41 @@
         const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
         const [tokenInput, setTokenInput] = useState(syncConfig.token || '');
         const [gistIdInput, setGistIdInput] = useState(syncConfig.gistId || '');
+
+        // Ultra-thin 3px floating desktop scrollbar thumb that appears only while scrolling
+        const [scrollThumb, setScrollThumb] = useState({ visible: false, topPct: 0, heightPct: 20 });
+        const scrollTimerRef = useRef(null);
+
+        useEffect(() => {
+          const updateFloatingThumb = () => {
+            if (window.innerWidth < 768) return;
+            const docEl = document.documentElement;
+            const scrollHeight = docEl.scrollHeight;
+            const clientHeight = window.innerHeight;
+            if (scrollHeight <= clientHeight + 8) {
+              setScrollThumb((prev) => prev.visible ? { ...prev, visible: false } : prev);
+              return;
+            }
+            const maxScroll = scrollHeight - clientHeight;
+            const currentScroll = window.scrollY || docEl.scrollTop;
+            const heightPct = Math.max(10, Math.min(60, (clientHeight / scrollHeight) * 100));
+            const topPct = (currentScroll / maxScroll) * (100 - heightPct);
+
+            setScrollThumb({ visible: true, topPct, heightPct });
+            clearTimeout(scrollTimerRef.current);
+            scrollTimerRef.current = setTimeout(() => {
+              setScrollThumb((prev) => ({ ...prev, visible: false }));
+            }, 850);
+          };
+
+          window.addEventListener('scroll', updateFloatingThumb, { passive: true });
+          window.addEventListener('wheel', updateFloatingThumb, { passive: true });
+          return () => {
+            window.removeEventListener('scroll', updateFloatingThumb);
+            window.removeEventListener('wheel', updateFloatingThumb);
+            clearTimeout(scrollTimerRef.current);
+          };
+        }, []);
 
         const isConfigured = Boolean(syncConfig.token && syncConfig.gistId);
         const skipNextPushRef = useRef(false);
@@ -924,6 +922,19 @@
           });
 
         return e('div', { className: 'min-h-screen bg-[#07080B] md:py-8 md:px-6 lg:px-10 flex items-start justify-center' },
+          // Ultra-thin 3px floating desktop scrollbar indicator (fades in only when actively scrolling)
+          e('div', {
+            'aria-hidden': 'true',
+            className: `hidden md:block fixed right-1.5 top-3 bottom-3 w-[3px] pointer-events-none z-50 transition-opacity duration-300 ${
+              scrollThumb.visible ? 'opacity-100' : 'opacity-0'
+            }`
+          },
+            e('div', {
+              style: { top: `${scrollThumb.topPct}%`, height: `${scrollThumb.heightPct}%` },
+              className: 'absolute left-0 right-0 rounded-full bg-zinc-400/45'
+            })
+          ),
+
           e('div', { className: 'relative w-full max-w-[420px] md:max-w-5xl min-h-screen md:min-h-[760px] bg-[#0F1117] md:rounded-[36px] md:border md:border-zinc-800/90 md:shadow-[0_28px_70px_-15px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden' },
             e('div', { 'aria-hidden': 'true', className: 'pointer-events-none absolute -top-24 -right-16 w-60 md:w-96 h-60 md:h-96 rounded-full bg-gradient-to-br from-rose-500/15 via-amber-500/10 to-emerald-500/10 blur-3xl' }),
 
