@@ -43,33 +43,45 @@
       user-select: none;
     }
 
-    /* Sleek thin scrollbar on desktop that stays hidden until hovered/scrolled */
+    /* Ultra-thin (4px) desktop scrollbar on window & containers, hidden until hovered/scrolled */
     @media (min-width: 768px) {
-      .desktop-thin-scroll {
+      html, body, .desktop-thin-scroll {
         scrollbar-width: thin;
         scrollbar-color: transparent transparent;
       }
-      .desktop-thin-scroll:hover,
-      .desktop-thin-scroll:focus-within {
-        scrollbar-color: rgba(161, 161, 170, 0.25) transparent;
+      html:hover, body:hover, .desktop-thin-scroll:hover,
+      html.is-scrolling, body.is-scrolling, .desktop-thin-scroll.is-scrolling {
+        scrollbar-color: rgba(161, 161, 170, 0.28) transparent;
       }
+      html::-webkit-scrollbar,
+      body::-webkit-scrollbar,
       .desktop-thin-scroll::-webkit-scrollbar {
         width: 4px;
         height: 4px;
       }
+      html::-webkit-scrollbar-track,
+      body::-webkit-scrollbar-track,
       .desktop-thin-scroll::-webkit-scrollbar-track {
         background: transparent;
       }
+      html::-webkit-scrollbar-thumb,
+      body::-webkit-scrollbar-thumb,
       .desktop-thin-scroll::-webkit-scrollbar-thumb {
         background-color: transparent;
         border-radius: 9999px;
       }
+      html:hover::-webkit-scrollbar-thumb,
+      body:hover::-webkit-scrollbar-thumb,
+      html.is-scrolling::-webkit-scrollbar-thumb,
+      body.is-scrolling::-webkit-scrollbar-thumb,
       .desktop-thin-scroll:hover::-webkit-scrollbar-thumb,
-      .desktop-thin-scroll:focus-within::-webkit-scrollbar-thumb {
+      .desktop-thin-scroll.is-scrolling::-webkit-scrollbar-thumb {
         background-color: rgba(161, 161, 170, 0.28);
       }
+      html::-webkit-scrollbar-thumb:hover,
+      body::-webkit-scrollbar-thumb:hover,
       .desktop-thin-scroll::-webkit-scrollbar-thumb:hover {
-        background-color: rgba(161, 161, 170, 0.5);
+        background-color: rgba(161, 161, 170, 0.55);
       }
     }
   </style>
@@ -105,6 +117,16 @@
       document
         .getElementById('pwa-manifest')
         .setAttribute('href', URL.createObjectURL(blob));
+
+      // Show thin desktop scrollbar briefly while actively scrolling with wheel/trackpad
+      let scrollHideTimer = null;
+      window.addEventListener('scroll', () => {
+        document.documentElement.classList.add('is-scrolling');
+        clearTimeout(scrollHideTimer);
+        scrollHideTimer = setTimeout(() => {
+          document.documentElement.classList.remove('is-scrolling');
+        }, 900);
+      }, { passive: true });
 
       // Pre-cache external CDN scripts in CacheStorage for instant offline reload
       if ('caches' in window) {
